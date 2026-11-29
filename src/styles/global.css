@@ -188,3 +188,16 @@ main button.fixed { background:#EBEFF2 !important; color:#0F172A !important; bor
 /* Fil d'Ariane posé sur le haut du bandeau sombre : en blanc (sinon noir sur noir) ; pages à propos et légales (h1 dans .prose) sans bandeau */
 main > div:has(> nav[aria-label]):has(+ div > header > h1, + div > article > header > h1) { background:var(--charte-forte) !important; box-shadow:0 0 0 100vmax var(--charte-forte); clip-path:inset(0 -100vmax); }
 main > div:has(> nav[aria-label]):has(+ div > header > h1, + div > article > header > h1) :is(#_v3,a,span,li,time,p) { color:#fff !important; }
+/* Lot 4 du 2026-11-29 (check-rendu) */
+/* Menu du haut : au survol ou ouvert, le bouton garde un fond sombre (blanc sur le blanc du hover:bg-navy-50 = illisible). */
+header nav[aria-label] :is(a,button):not(#mobile-menu *):not(.nav-dropdown-panel *):hover { background:rgba(255,255,255,.14) !important; }
+/* Fin du menu sur le bord droit du contenu : le dernier bouton rend sa marge intérieure. */
+@media (min-width:1024px) { header nav[aria-label] > div > div.lg\:flex > :last-child > button { padding-right:0; } }
+/* Simulateur : le formulaire, bien plus court que le résultat, reste à l'écran (colonne collante, seulement si l'écran est assez haut). */
+@media (min-width:1024px) and (min-height:640px) { main .grid:has(> form + *) > form { position:sticky; top:5.5rem; align-self:start; } }
+/* Pages À propos, méthode, contact, légales (h1 en tête de la prose) : même bandeau que l'accueil, fil d'Ariane compris. */
+main > div > .prose > h1:first-child { background:var(--charte-forte); color:#fff !important; margin:0 0 2rem !important; padding:.5rem 0 1.75rem; border-image:linear-gradient(var(--charte-forte) 0 0) fill 0 / 0 / 1rem 100vmax 0; }
+main > div:has(> nav[aria-label]):has(+ div > .prose > h1:first-child) { background:var(--charte-forte) !important; box-shadow:0 0 0 100vmax var(--charte-forte); clip-path:inset(0 -100vmax); }
+main > div:has(> nav[aria-label]):has(+ div > .prose > h1:first-child) nav[aria-label] :is(#_v3,a,span,li,time,p):is(#_v3,a,span,li,time,p) { color:#fff !important; }
+/* Menu « Your state » (51 liens) : 4 colonnes, sinon 35 liens sous les 720 px d'un portable. */
+@media (min-width:1024px) { header nav[aria-label] .nav-dropdown-panel:has(> div > a:nth-child(15)) { width:min(46rem, calc(100vw - 2rem)); } header nav[aria-label] .nav-dropdown-panel > div:has(> a:nth-child(15)) { columns:4; column-gap:.5rem; } header nav[aria-label] .nav-dropdown-panel > div:has(> a:nth-child(15)) > a { padding-top:.3rem; padding-bottom:.3rem; break-inside:avoid; } }

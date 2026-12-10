@@ -18,8 +18,8 @@ interface Props { kind: string; href?: string; /** JSON: { t: title, p: [input i
 export default function MiniSim({ kind, href, arg }: Props) {
   const a = useMemo(() => (arg ? JSON.parse(arg) : {}) as { t?: string; p?: string[]; d?: Record<string, number | string>; c?: string }, [arg]);
   const spec = useMemo(() => getTool(kind, a.d), [kind, a]);
-  const shown = spec.inputs.filter((i) => (a.p ?? [spec.inputs[0].id]).includes(i.id));
   const [v, setV] = useState<V>(() => Object.fromEntries(spec.inputs.map((i) => [i.id, i.def])));
+  const shown = spec.inputs.filter((i) => (a.p ?? [spec.inputs[0].id]).includes(i.id) && (!i.show || i.show(v)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const out = useMemo(() => spec.run(v), [v, spec]);
   const fit = (o: V): V => {

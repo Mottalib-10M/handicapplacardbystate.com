@@ -14,8 +14,8 @@ export const FAQS_2: Record<string, FAQ[]> = {
   ],
   IA: [
     { q: `Does Iowa accept a doctor’s letter instead of a form?`, a: `Yes. Iowa DOT accepts a medical statement on the provider’s own letterhead with the parking permit application, instead of a state medical form. Ask your physician, nurse practitioner or physical therapist to write it, then send it online, by mail, or bring it to an office.` },
-    { q: `Can a physical therapist certify an Iowa parking permit?`, a: `Yes. Physical therapists are named with physicians and nurse practitioners in what we read of the Iowa Department of Transportation pages. The permit is free and lasts five years for a permanent condition, or up to six months for a temporary one.` },
-    { q: `Where can I apply for an Iowa permit?`, a: `Online, by mail, or at a driver’s license or county treasurer office. Iowa is one of the few states with an online route for permanent permits. The Iowa DOT site refuses automated readers, so these facts come from search excerpts of its official pages.` },
+    { q: `Can a physical therapist certify an Iowa parking permit?`, a: `Yes. Physical therapists are named with physicians and nurse practitioners in what we read of the Iowa Department of Transportation pages. The placard is free and lasts five years for a permanent condition, or up to six months for a temporary one.` },
+    { q: `Where can I apply for an Iowa placard?`, a: `Online, by mail, or at a driver’s license or county treasurer office. Iowa is one of the few states with an online route for permanent placards. The Iowa DOT site refuses automated readers, so these facts come from search excerpts of its official pages.` },
   ],
   KS: [
     { q: `Can I renew a Kansas placard without a doctor?`, a: `Yes. Form TR-159a lets you self-certify that you remain eligible, without a doctor’s statement. That means a Kansas holder sees a professional only for the first application, on TR-159. Both the first placard and the renewal go through the county treasurer’s motor vehicle office.` },
@@ -43,7 +43,7 @@ export const FAQS_2: Record<string, FAQ[]> = {
     { q: `Who can certify Maryland form VR-210?`, a: `A licensed medical provider, without a list of professions in what we read. The Motor Vehicle Administration decides whether a given professional qualifies. If you see a professional other than a physician, ask the MVA before relying on their signature, to avoid a refused application.` },
   ],
   MA: [
-    { q: `How long can a Massachusetts temporary placard last?`, a: `From 2 to 24 months, the longest temporary period among the 50 states and DC. It is free. A new application is needed four to six weeks before it expires if the condition continues. A permanent placard lasts five years.` },
+    { q: `How long can a Massachusetts temporary placard last?`, a: `From 2 to 24 months, the longest temporary period among the 50 states and the District of Columbia. It is free. A new application is needed four to six weeks before it expires if the condition continues. A permanent placard lasts five years.` },
     { q: `Do I have to renew a Massachusetts permanent placard?`, a: `No. The Registry of Motor Vehicles mails the new permanent placard before the old one expires, every five years. There is no doctor’s visit and no form to file for the renewal. The first application, MAB100, goes to Medical Affairs in Boston or an RMV service center.` },
     { q: `Can an optometrist sign a Massachusetts placard form?`, a: `Only for legal blindness. Form MAB100 also names physicians, chiropractors, registered nurses, physician assistants, osteopaths and podiatrists. Massachusetts is one of the few states to accept registered nurses. The Medical Affairs Branch of the RMV reviews every application, whoever signs it.` },
   ],
@@ -53,8 +53,8 @@ export const FAQS_2: Record<string, FAQ[]> = {
     { q: `Who signs Michigan form BFS-108?`, a: `A health professional, without a list of professions in what we read. The Michigan Department of State decides whether a given professional qualifies. Its site refuses automated readers, so these facts come from search excerpts of its official pages, read on November 13, 2026.` },
   ],
   MN: [
-    { q: `What is a long-term certificate in Minnesota?`, a: `A disability parking certificate for 13 to 71 months, free, between the temporary and the permanent ones. It fits a condition expected to last more than a year without being permanent. The permanent certificate lasts six years and is also free.` },
-    { q: `What does a Minnesota temporary certificate cost?`, a: `$5 each, for one to six months. It is the only paid certificate in Minnesota. You apply on form PS2005 at a deputy registrar office or by mail, with a licensed health professional’s statement. A new statement is needed when the disability is extended.` },
+    { q: `What is a long-term placard in Minnesota?`, a: `A disability parking certificate for 13 to 71 months, free, between the temporary and the permanent ones. It fits a condition expected to last more than a year without being permanent. The permanent placard lasts six years and is also free.` },
+    { q: `What does a Minnesota temporary placard cost?`, a: `$5 each, for one to six months. It is the only paid certificate in Minnesota. You apply on form PS2005 at a deputy registrar office or by mail, with a licensed health professional’s statement. A new statement is needed when the disability is extended.` },
     { q: `Which form do I need in Minnesota?`, a: `PS2005, the Application for Disability Parking Certificate, in its October 2026 edition, from Driver and Vehicle Services. A licensed health professional completes the medical statement. The DVS site refuses automated readers; these facts come from search excerpts of its official pages.` },
   ],
   MS: [

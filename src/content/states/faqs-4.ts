@@ -13,9 +13,9 @@ export const FAQS_4: Record<string, FAQ[]> = {
     { q: `Who signs South Carolina form RG-007A?`, a: `A licensed doctor. The June 2026 edition of RG-007A names no other profession in what we read. Fees were not printed either. The SCDMV site refuses automated readers, so these facts come from search excerpts of its official pages. Apply at an SCDMV branch.` },
   ],
   SD: [
-    { q: `Where do I apply for a South Dakota disabled parking permit?`, a: `At the county treasurer where you live, with Form 1305 of the South Dakota Department of Revenue. The same form covers permits and license plates. A physician signs it. Both the permanent and the temporary permits are free. The permanent permit lasts up to five years.` },
-    { q: `How long is a South Dakota temporary permit?`, a: `As long as the physician states on the form; we found no fixed ceiling in what we read. The permanent permit lasts up to five years. The Department of Revenue site refuses automated readers, so these facts come from search excerpts.` },
-    { q: `How do I renew a South Dakota permit?`, a: `The page we read does not describe renewal, so this site marks the rule as not stated. Ask the county treasurer before the date printed on your permit, and bring a new physician’s signature on Form 1305 to avoid a second trip.` },
+    { q: `Where do I apply for a South Dakota disabled parking permit?`, a: `At the county treasurer where you live, with Form 1305 of the South Dakota Department of Revenue. The same form covers permits and license plates. A physician signs it. Both the permanent and the temporary placards are free. The permanent placard lasts up to five years.` },
+    { q: `How long is a South Dakota temporary placard?`, a: `As long as the physician states on the form; we found no fixed ceiling in what we read. The permanent placard lasts up to five years. The Department of Revenue site refuses automated readers, so these facts come from search excerpts.` },
+    { q: `How do I renew a South Dakota placard?`, a: `The page we read does not describe renewal, so this site marks the rule as not stated. Ask the county treasurer before the date printed on your placard, and bring a new physician’s signature on Form 1305 to avoid a second trip.` },
   ],
   TN: [
     { q: `Why is the Tennessee placard $26.50?`, a: `That is the fee printed for the permanent placard on Form 1310301, the highest permanent fee among the states we read. Renewal is $3, and nothing at all if the vehicle is registered in your name. The placard lasts two years.` },
@@ -54,7 +54,7 @@ export const FAQS_4: Record<string, FAQ[]> = {
   ],
   WI: [
     { q: `Can a public health nurse sign in Wisconsin?`, a: `Yes. Form MV2548 names public health nurses, along with physicians, podiatrists, advanced practice nurses, chiropractors, physician assistants and physical therapists. Wisconsin’s list of seven professions is among the broadest in the country. Apply by mail or at a DMV service center. The permanent placard is free and lasts four years.` },
-    { q: `What does a Wisconsin temporary placard cost?`, a: `$6, for up to six months, on form MV2933. When it ends, another permit of up to six months can follow, so a recovery of up to a year is covered. The permanent placard is free. Apply by mail or at a DMV service center.` },
+    { q: `What does a Wisconsin temporary placard cost?`, a: `$6, for up to six months, on form MV2933. When it ends, another placard of up to six months can follow, so a recovery of up to a year is covered. The permanent placard is free. Apply by mail or at a DMV service center.` },
     { q: `How often must I recertify in Wisconsin?`, a: `Every four years. Holders of a permanent placard renew and recertify on that cycle, with a professional’s signature. Apply by mail or at a DMV service center of the Wisconsin Department of Transportation. The permanent placard is free, on form MV2548.` },
   ],
   WY: [

@@ -13,9 +13,9 @@ export const NOTES_4: Record<string, StateNote> = {
     renew: `Recertify with your physician before expiration to obtain a photo placard.`,
   },
   SD: {
-    resume: `South Dakota issues through the county treasurer where you live, on Form 1305 of the Department of Revenue. A physician signs. The permanent permit is free and lasts up to five years; the temporary one is free for the length the physician states. The page we read does not describe renewal; the Department of Revenue site refuses automated readers, and these facts come from search excerpts.`,
+    resume: `South Dakota issues through the county treasurer where you live, on Form 1305 of the Department of Revenue. A physician signs. The permanent placard is free and lasts up to five years; the temporary one is free for the length the physician states. The page we read does not describe renewal; the Department of Revenue site refuses automated readers, and these facts come from search excerpts.`,
     how: `Have a physician sign Form 1305 and take it to your county treasurer.`,
-    renew: `The page does not describe renewal. Ask your county treasurer before the date on the permit.`,
+    renew: `The page does not describe renewal. Ask your county treasurer before the date on the placard.`,
   },
   TN: {
     resume: `Tennessee charges the most among the states we read: $26.50 for a permanent placard, then $3 to renew, with no charge if the vehicle is registered in your name. It lasts two years, with California the shortest permanent term. Apply at your county clerk on Form 1310301, July 2026 edition. Signers: a medical doctor, a physician assistant or nurse practitioner under a physician’s protocol, a physical therapist, or a Christian Science practitioner. A temporary placard costs $10 for up to six months. A renewal notice comes about a month before expiration.`,

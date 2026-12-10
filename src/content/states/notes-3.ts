@@ -3,13 +3,13 @@ import type { StateNote } from '../../lib/state-pages';
 
 export const NOTES_3: Record<string, StateNote> = {
   MT: {
-    resume: `Montana’s Motor Vehicle Division takes form MV5-DSB, the May 2026 edition, through its online services or by mail, with no office visit needed. A licensed medical provider signs it. The permanent placard is free and lasts five years. The temporary placard has a twist: six months, or up to two years when the condition is expected to improve within two years. An updated permit needs a new application signed by a licensed provider. Montana’s site refuses automated readers; these facts come from search excerpts of its pages.`,
+    resume: `Montana’s Motor Vehicle Division takes form MV5-DSB, the May 2026 edition, through its online services or by mail, with no office visit needed. A licensed medical provider signs it. The permanent placard is free and lasts five years. The temporary placard has a twist: six months, or up to two years when the condition is expected to improve within two years. An updated placard needs a new application signed by a licensed provider. Montana’s site refuses automated readers; these facts come from search excerpts of its pages.`,
     how: `Complete MV5-DSB, have a licensed medical provider sign it, and submit it through MVD online services or by mail.`,
-    renew: `An updated permit needs a new application with a licensed provider’s signature.`,
+    renew: `An updated placard needs a new application with a licensed provider’s signature.`,
   },
   NE: {
-    resume: `Nebraska lets your medical professional apply for you online, a route few states offer; mail works too. The Department of Motor Vehicles calls it the Application for Handicapped Parking Permit. A licensed physician, a physician assistant or a nurse practitioner certifies. The permanent permit is free and lasts six years, to the last day of your birth month, then must be renewed. Temporary permits last three or six months and can be renewed once. The DMV site refuses automated readers; these facts come from search excerpts.`,
-    how: `Ask your Nebraska physician, PA or nurse practitioner to apply online for you, or mail the application yourself.`,
+    resume: `Nebraska lets your medical professional apply for you online, a route few states offer; mail works too. The Department of Motor Vehicles calls it the Application for Handicapped Parking Permit. A licensed physician, a physician assistant or a nurse practitioner certifies. The permanent placard is free and lasts six years, to the last day of your birth month, then must be renewed. Temporary placards last three or six months and can be renewed once. The DMV site refuses automated readers; these facts come from search excerpts.`,
+    how: `Ask your Nebraska physician, physician assistant or nurse practitioner to apply online for you, or mail the application yourself.`,
     renew: `Renew every six years, by the last day of your birth month.`,
   },
   NV: {
@@ -43,7 +43,7 @@ export const NOTES_3: Record<string, StateNote> = {
     renew: `Use MVR-37AA every five years. Recertify, unless you are 80 or older or certified permanently disabled.`,
   },
   ND: {
-    resume: `North Dakota renews permanent permits on a three-year cycle, and for a non-reversible condition no new application from the medical provider is needed. The form is SFN 2886, at the Bismarck Motor Vehicle office or a local site, certified by a qualified medical provider. The temporary permit lasts three months, costs $3, and is not renewable.`,
+    resume: `North Dakota renews permanent placards on a three-year cycle, and for a non-reversible condition no new application from the medical provider is needed. The form is SFN 2886, at the Bismarck Motor Vehicle office or a local site, certified by a qualified medical provider. The temporary placard lasts three months, costs $3, and is not renewable.`,
     how: `Complete SFN 2886 with your medical provider and submit it in Bismarck or at a local site.`,
     renew: `Every three years. For a non-reversible condition, no new provider application is needed.`,
   },

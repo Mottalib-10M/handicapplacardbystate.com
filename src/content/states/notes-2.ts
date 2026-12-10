@@ -13,9 +13,9 @@ export const NOTES_2: Record<string, StateNote> = {
     renew: `A permanent placard has no renewal. A temporary placard ends at the provider’s date or after one year, whichever is earlier; then a new application is needed.`,
   },
   IA: {
-    resume: `Iowa has no single state form for the medical part: a statement on the provider’s own letterhead does the job, sent with the application to the Department of Transportation online, by mail, or at a driver’s license or county treasurer office. A physician, a nurse practitioner or a physical therapist can write it. The permanent permit is free and lasts five years; a temporary one is free for up to six months. The DOT site refuses automated readers, so these facts come from search excerpts of its official pages, and they do not say whether renewal needs a new statement.`,
+    resume: `Iowa has no single state form for the medical part: a statement on the provider’s own letterhead does the job, sent with the application to the Department of Transportation online, by mail, or at a driver’s license or county treasurer office. A physician, a nurse practitioner or a physical therapist can write it. The permanent placard is free and lasts five years; a temporary one is free for up to six months. The DOT site refuses automated readers, so these facts come from search excerpts of its official pages, and they do not say whether renewal needs a new statement.`,
     how: `Ask your physician, nurse practitioner or physical therapist for a statement on their letterhead, and send it with the application online, by mail, or at a driver’s license or county treasurer office.`,
-    renew: `The permit lasts five years. Iowa’s page does not say whether a new statement is required; a fresh letter from your provider avoids a second trip.`,
+    renew: `The placard lasts five years. Iowa’s page does not say whether a new statement is required; a fresh letter from your provider avoids a second trip.`,
   },
   KS: {
     resume: `Kansas lets you renew by self-certification: form TR-159a asks you, not your doctor, to confirm you still qualify. The first application is TR-159, the Certification of Disability, to your county treasurer’s motor vehicle office. The certifier must hold a healing arts license, from any state; a registered nurse or a licensed practical nurse cannot sign. A temporary placard lasts up to six months. The Department of Revenue site refuses automated readers, so these facts come from search excerpts, and they print neither the permanent placard’s length nor its fee.`,
@@ -53,7 +53,7 @@ export const NOTES_2: Record<string, StateNote> = {
     renew: `Renew free up to 45 days before your birthday expiration. A temporary placard ends; then apply again.`,
   },
   MN: {
-    resume: `Minnesota calls it a disability parking certificate. Driver and Vehicle Services takes form PS2005, from October 2026, at a deputy registrar office or by mail, certified by a licensed health professional. The permanent certificate lasts six years and long-term ones 13 to 71 months, all free. Temporary certificates last one to six months, $5 each. When a professional extends the disability, a new medical statement is required. The DVS site refuses automated readers; these facts come from search excerpts.`,
+    resume: `Minnesota calls it a disability parking certificate. Driver and Vehicle Services takes form PS2005, from October 2026, at a deputy registrar office or by mail, certified by a licensed health professional. The permanent placard lasts six years and long-term ones 13 to 71 months, all free. Temporary placards last one to six months, $5 each. When a professional extends the disability, a new medical statement is required. The DVS site refuses automated readers; these facts come from search excerpts.`,
     how: `Complete PS2005 with the health professional’s statement, then go to a deputy registrar or send it by mail.`,
     renew: `A new medical statement is required when the professional extends the disability period.`,
   },

@@ -16,7 +16,7 @@ describe('state data', () => {
 });
 
 describe('engine', () => {
-  it('fees', () => { expect(feeText(0)).toBe('Free'); expect(feeText(26.5)).toBe('$26.50'); expect(feeText(null)).toBe('Not printed on the form'); });
+  it('fees', () => { expect(feeText(0)).toBe('Free'); expect(feeText(26.5)).toBe('$26.50'); expect(feeText(null)).toBe("Not printed on the form"); expect(feeText(null, byCode("CO"))).toBe("Not printed on form DR 2219: ask your county motor vehicle office before you go"); });
   it('Texas permanent placard issued March 2026 ends March 2030', () => expect(expiry(byCode('TX'), 'perm', 2026, 3).text).toBe('March 2030'));
   it('Florida ends on the birthday', () => expect(expiry(byCode('FL'), 'perm', 2026, 3, 9).text).toBe('September 2030'));
   it('Arizona never expires', () => expect(expiry(byCode('AZ'), 'perm', 2026, 3).year).toBeNull());
@@ -62,7 +62,7 @@ describe('missing data is never the large answer', () => {
   it('Colorado (no printed fee) leads with the end date and says whom to ask', () => {
     const out = getTool('state', { st: 'CO' }).run({ st: 'CO', type: 'perm', m: '3', y: '2026', b: '9' } as never);
     expect(out.value).toBe('March 2029');
-    expect(out.sub).toMatch(/Fee not printed on form DR 2219: ask your county motor vehicle office/);
+    expect(out.sub).toMatch(/Cost not printed on form DR 2219: ask your county motor vehicle office before you go/);
   });
   it('Alabama (no printed end date): the renewal checker answers the doctor question', () => {
     const out = getTool('renew', { st: 'AL' }).run({ st: 'AL', type: 'perm', m: '3', y: '2026', b: '9' } as never);
@@ -95,5 +95,43 @@ describe('pages', () => {
   it('no FAQ question appears twice', () => {
     const q = PAGES.flatMap((p) => p.faqs.map((f) => f.q));
     expect(new Set(q).size).toBe(q.length);
+  });
+});
+
+// Naive testers 2026-11-14, second pass.
+describe('second pass of the naive testers', () => {
+  it('California: the intro gives the real rule and the end date of the checker, from the same calculation', () => {
+    const ca = statePages().find((p) => p.id === 'california-handicap-placard')!;
+    const end = expiry(byCode('CA'), 'perm', 2026, 3).text;
+    expect(ca.intro).toContain('June 30 of an odd-numbered year, so it lasts up to 2 years');
+    expect(ca.intro).toContain(`it ends on ${end}`);
+    expect(ca.intro).not.toMatch(/lasts 2 years/);
+  });
+  it('an unknown says what to do, everywhere ("Not printed on form …: ask … before you go")', () => {
+    for (const k of TOOL_KINDS) for (const s of STATES) for (const type of ['perm', 'temp']) {
+      const t = getTool(k, { st: s.code, type });
+      const out = t.run(Object.fromEntries(t.inputs.map((i) => [i.id, i.def])) as never);
+      for (const x of [out.sub ?? '', ...out.rows.map((r) => r[1])]) expect(x, `${k} ${s.code}`).not.toMatch(/^Not printed on the form|Not printed on the form$/);
+    }
+  });
+  it('the birth month is asked only where it changes the answer', () => {
+    const t = getTool('state', { st: 'TX' });
+    const b = t.inputs.find((i) => i.id === 'b')!;
+    expect(b.show!({ st: 'TX', type: 'perm' })).toBe(false);
+    expect(b.show!({ st: 'FL', type: 'perm' })).toBe(true);
+    expect(b.show!({ st: 'FL', type: 'temp' })).toBe(false);
+  });
+  it('DMV and MVD are spelled out at their first use in a result', () => {
+    const ak = getTool('state', { st: 'AK' }).run({ st: 'AK', type: 'perm', m: '3', y: '2026', b: '9' } as never);
+    const all = [ak.sub, ...ak.rows.map((r) => r[1])].join(' | ');
+    expect(all).toContain('DMV (Department of Motor Vehicles)');
+    expect(all.match(/Department of Motor Vehicles\)/g)!.length).toBe(1);
+    const az = getTool('signer', { st: 'AZ' }).run({ st: 'AZ', pro: 'np' } as never);
+    expect(az.value).toBe('Ask first');
+    expect(az.sub).toContain('MVD (Motor Vehicle Division)');
+  });
+  it('a big date that is not the cost says "valid until"', () => {
+    const out = getTool('state', { st: 'CO' }).run({ st: 'CO', type: 'perm', m: '3', y: '2026', b: '9' } as never);
+    expect(out.label).toBe('Colorado, permanent placard: valid until');
   });
 });

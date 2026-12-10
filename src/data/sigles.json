@@ -1,0 +1,24 @@
+{
+  "_lisezmoi": "Sigles écrits en clair à leur première apparition sur chaque page (testeurs naïfs du 2026-11-14, 2e tour). Formes longues = noms des agences dans states.json. Utilisé par lib/engine/placard.ts (résultats des outils) et scripts/sigles.mjs (texte de la page construite).",
+  "sigles": [
+    ["SCDMV", "South Carolina Department of Motor Vehicles"],
+    ["DMV", "Department of Motor Vehicles"],
+    ["MVD", "Motor Vehicle Division"],
+    ["BMV", "Bureau of Motor Vehicles"],
+    ["MVA", "Motor Vehicle Administration"],
+    ["RMV", "Registry of Motor Vehicles"],
+    ["OMV", "Office of Motor Vehicles"],
+    ["MVC", "Motor Vehicle Commission"],
+    ["ITD", "Idaho Transportation Department"],
+    ["WYDOT", "Wyoming Department of Transportation"],
+    ["PennDOT", "Pennsylvania Department of Transportation"],
+    ["ADOT", "Arizona Department of Transportation"],
+    ["DOT", "Department of Transportation"],
+    ["DOL", "Department of Licensing"],
+    ["USDVA", "U.S. Department of Veterans Affairs"],
+    ["PTSD", "post-traumatic stress disorder"],
+    ["LPN", "licensed practical nurse"],
+    ["APRN", "advanced practice registered nurse"],
+    ["DC", "the District of Columbia"]
+  ]
+}

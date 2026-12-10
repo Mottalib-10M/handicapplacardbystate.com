@@ -5,7 +5,7 @@
  * This file ships to the browser.
  */
 import type { ToolSpec, V, Input, ToolOut } from './tool-types';
-import { STATES, STATE_OPTIONS, MONTHS, PROFESSIONS, byCode, feeText, lasts, expiry, renewWord, tempRenew, formRef, signer, cost, READ, NOT_PRINTED, type State } from './engine/placard';
+import { STATES, STATE_OPTIONS, MONTHS, PROFESSIONS, byCode, feeText, lasts, expiry, renewWord, tempRenew, formRef, signer, cost, READ, officeOf, spellOut, type State } from './engine/placard';
 
 const s = (v: V, k: string) => String(v[k]);
 const n = (v: V, k: string) => Number(v[k]) || 0;
@@ -17,62 +17,77 @@ export const EX = { st: 'TX', type: 'perm', month: 3, year: 2026, birth: 9 } as 
 
 const STATE = (def: string = EX.st, label = 'Your state'): Input => ({ kind: 'select', id: 'st', label, def, options: STATE_OPTIONS, help: 'Where the person with the disability lives' });
 const TYPE: Input = { kind: 'choice', id: 'type', label: 'Placard type', def: EX.type, options: [{ value: 'perm', label: 'Permanent' }, { value: 'temp', label: 'Temporary' }] };
-const MONTH: Input = { kind: 'select', id: 'm', label: 'Month it was issued', short: 'issued in', def: String(EX.month), options: MONTHS.map((x, i) => ({ value: String(i + 1), label: x })) };
+// Testers 2026-11-14, second pass: "Month it was issued" stopped a first-time applicant; the label says what to pick.
+const MONTH: Input = { kind: 'select', id: 'm', label: 'Month issued, or this month if new', short: 'issued in', def: String(EX.month), options: MONTHS.map((x, i) => ({ value: String(i + 1), label: x })) };
 // A list, not a number field: a number field prints the year with a thousands comma, "2,026" (testers 2026-11-14).
 const YEARS = Array.from({ length: 2030 - 2010 + 1 }, (_, i) => String(2030 - i));
-const YEAR: Input = { kind: 'select', id: 'y', label: 'Year it was issued', short: 'year', def: String(EX.year), options: YEARS.map((x) => ({ value: x, label: x })), help: 'For a new placard, pick this year' };
-const BIRTH: Input = { kind: 'select', id: 'b', label: 'Birth month of the placard holder (used only in Florida, Michigan and Nebraska)', short: 'example birth month, used only in Florida, Michigan and Nebraska:', def: String(EX.birth), adv: true, options: MONTHS.map((x, i) => ({ value: String(i + 1), label: x })), help: 'These three states end the permanent placard on the holder’s birthday' };
+const YEAR: Input = { kind: 'select', id: 'y', label: 'Year issued, or this year if new', short: 'year', def: String(EX.year), options: YEARS.map((x) => ({ value: x, label: x })) };
+/** Shown only where it changes the answer (testers 2026-11-14, second pass: a birth month asked on a Texas page). */
+const BIRTHDAY_STATES = STATES.filter((x) => x.perm.kind === 'birthday').map((x) => x.code);
+const BIRTH: Input = { kind: 'select', id: 'b', label: 'Birth month of the placard holder', short: 'birth month', def: String(EX.birth), options: MONTHS.map((x, i) => ({ value: String(i + 1), label: x })), help: `${STATES.filter((x) => x.perm.kind === 'birthday').map((x) => x.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} end the permanent placard on the holder’s birthday`, show: (v) => BIRTHDAY_STATES.includes(String(v.st)) && String(v.type) !== 'temp' };
 const typeOf = (v: V) => (s(v, 'type') === 'temp' ? 'temp' : 'perm') as 'perm' | 'temp';
 const typeWord = (t: 'perm' | 'temp') => (t === 'perm' ? 'permanent' : 'temporary');
 const official = (st: State) => `Source: the official ${st.via === 'direct' ? 'form or page' : 'page'} of ${st.agency}, checked on ${longDate(st.read)}. The date printed on your placard always wins.`;
 const signers = (st: State) => `${st.cert.join(', ')}${st.cert_full ? '' : ' (the official page gives no complete list)'}`;
 /** What to do when the form prints nothing: in words, never as the large answer (testers 2026-11-14). */
-const office = (st: State) => (/^(your|any|a|an|the) /i.test(st.where) ? st.where.split(/,| or /)[0].replace(/^\w+/, (w) => w.toLowerCase()) : 'the office where you apply');
+const office = officeOf;
 const askOffice = (st: State, lead = 'Not printed on') => `${lead} ${formRef(st)}: ask ${office(st)} before you go`;
 /** "Form REG 195" at the start of a line. */
 const FormRef = (st: State) => { const f = formRef(st); return f.charAt(0).toUpperCase() + f.slice(1); };
 
 type Arg = Record<string, number | string>;
 const lcDoc = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+/** Agency abbreviations spelled out at their first use in the card, in reading order (testers 2026-11-14, second pass). */
+function clarify(o: ToolOut): ToolOut {
+  const texts = [o.label, o.value, o.sub ?? '', ...o.rows.map((r) => r[1]), o.note ?? ''];
+  const x = spellOut(texts);
+  let k = 3;
+  return { ...o, label: x[0], value: x[1], sub: o.sub === undefined ? undefined : x[2], rows: o.rows.map((r) => [r[0], x[k++], r[2]] as [string, string, number?]), note: o.note === undefined ? undefined : x[k] };
+}
 function spec(inputs: Input[], arg: Arg, run: (v: V) => ToolOut): ToolSpec {
   return {
     inputs: inputs.map((i) => (arg[i.id] === undefined ? i : { ...i, def: (i.kind === 'choice' || i.kind === 'select') ? String(arg[i.id]) : Number(arg[i.id]) } as Input)),
-    run,
+    run: (v) => clarify(run(v)),
   };
 }
+const AIDE_DATE = 'change your state, type or date to see your own result';
 
 /** The answer for one state and one placard type: form, cost, length, end date, who signs, renewal. */
-function answer(v: V): ToolOut {
+function answer(v: V, home = false): ToolOut {
   const st = byCode(s(v, 'st')), t = typeOf(v);
   const fee = t === 'perm' ? st.perm.fee : st.temp.fee;
   const end = expiry(st, t, n(v, 'y'), n(v, 'm'), n(v, 'b'));
-  const long = lasts(st, t), longKnown = long !== NOT_PRINTED;
-  // The large answer is always something known: the fee, else the end date, else the form to fill in.
+  const long = lasts(st, t), longKnown = t === 'temp' || st.perm.kind !== null;
+  // The large answer is always something known: the fee, else the end date, else the form to fill in. When it is not
+  // the fee, its label says so in words (testers 2026-11-14, second pass: "March 2029" read as a filing deadline).
   const head: [string, string, string] = fee !== null
     ? [`${st.name}, ${typeWord(t)} placard: cost`, feeText(fee), longKnown ? `${long} · ${formRef(st)}` : `${FormRef(st)}; the form prints no end date`]
     : end.year !== null || (t === 'perm' && (st.perm.kind === 'none' || st.perm.kind === 'life'))
-      ? [`${st.name}, ${typeWord(t)} placard: ends`, end.year !== null ? end.text : end.text.split(':')[0], `${long}. ${askOffice(st, 'Fee not printed on')}.`]
-      : [`${st.name}, ${typeWord(t)} placard: form to fill in`, st.form, longKnown ? `${long}. ${askOffice(st, 'Fee not printed on')}.` : `The form prints neither the fee nor how long it lasts: ask ${office(st)}.`];
+      ? [end.year !== null ? `${st.name}, ${typeWord(t)} placard: valid until` : `${st.name}, ${typeWord(t)} placard: ends`, end.year !== null ? end.text : end.text.split(':')[0], `${askOffice(st, 'Cost not printed on')}. Lasts: ${lcDoc(long)}.`]
+      : [`${st.name}, ${typeWord(t)} placard: form to fill in`, st.form, longKnown ? `${long}. ${askOffice(st, 'Cost not printed on')}.` : `The form prints neither the cost nor how long it lasts: ask ${office(st)} before you go.`];
   return {
     label: head[0], value: head[1], sub: head[2],
     rows: [
-      ['Cost', fee === null ? askOffice(st) : feeText(fee)],
+      ['Cost', feeText(fee, st)],
       ['Form to fill in', st.form],
       ['How long it lasts', long],
       ['Ends around', end.text],
       ['Who can sign the medical part', signers(st)],
-      ['Renewal', t === 'perm' ? renewWord(st) : tempRenew(st)],
+      t === 'perm' ? ['New medical form to renew?', renewWord(st)] : ['When it ends', tempRenew(st)],
       ['Where to apply', st.where],
     ],
     note: official(st),
     example: `Example: a ${typeWord(t)} placard issued in ${MONTHS[n(v, 'm') - 1]} ${n(v, 'y')} in ${st.name}`,
+    exampleAide: AIDE_DATE,
+    // On the home page, the way on to the state's own page (tester 1, 2026-11-14, second pass).
+    link: home ? { href: `/en/${st.slug}/`, label: `Open the ${st.name} page: the official form, who signs, how to renew` } : undefined,
   };
 }
 
 const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
   /** Home and state pages: everything about one state's placard. */
-  all: (arg = {}) => spec([STATE(), TYPE, MONTH, YEAR, BIRTH], arg, answer),
-  state: (arg = {}) => spec([STATE(), TYPE, MONTH, YEAR, BIRTH], arg, answer),
+  all: (arg = {}) => spec([STATE(), TYPE, MONTH, YEAR, BIRTH], arg, (v) => answer(v, true)),
+  state: (arg = {}) => spec([STATE(), TYPE, MONTH, YEAR, BIRTH], arg, (v) => answer(v)),
 
   /** Renewal: when it ends, and whether the doctor must sign again. */
   renew: (arg = {}) => spec([STATE(), TYPE, MONTH, YEAR, BIRTH], arg, (v) => {
@@ -83,19 +98,20 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const known = end.year !== null || never || st.perm.kind === 'provider' || st.perm.kind === 'local' || (t === 'temp' && st.temp.months === null);
     // An end date the form does not print is said in words under a known answer (the doctor question, else the form).
     const head: [string, string] = known ? [`${st.name}: your ${typeWord(t)} placard ends`, end.year ? end.text : end.text.split(':')[0]]
-      : st.renew_doctor === 'yes' ? [`${st.name}: a new doctor’s form at renewal?`, 'Yes'] : st.renew_doctor === 'no' ? [`${st.name}: a new doctor’s form at renewal?`, 'No'] : [`${st.name}: the form to fill in`, st.form];
+      : st.renew_doctor === 'yes' ? [`${st.name}: a new medical form to renew?`, 'Yes'] : st.renew_doctor === 'no' ? [`${st.name}: a new medical form to renew?`, 'No'] : [`${st.name}: the form to fill in`, st.form];
     return {
       label: head[0], value: head[1],
       sub: !known ? `The form prints no end date: look at the date on your placard, or ask ${office(st)}.` : t === 'perm' ? `Renewal: ${lcDoc(doctor)}` : `Temporary placards: ${lcDoc(tempRenew(st))}`,
       rows: [
         ['Ends', end.text],
-        ['Doctor’s form again at renewal?', doctor],
+        ['New medical form to renew?', doctor],
         ['What the state says', t === 'perm' ? st.renew_text : tempRenew(st)],
-        ['Renewal fee', never ? 'Nothing to renew' : t === 'perm' ? feeText(st.perm.fee) : feeText(st.temp.fee)],
+        ['Renewal fee', never ? 'Nothing to renew' : t === 'perm' ? feeText(st.perm.fee, st) : feeText(st.temp.fee, st)],
         ['Form', st.form],
       ],
       note: official(st),
       example: `Example: a ${typeWord(t)} placard issued in ${MONTHS[n(v, 'm') - 1]} ${n(v, 'y')} in ${st.name}`,
+      exampleAide: AIDE_DATE,
     };
   }),
 
@@ -104,11 +120,12 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const st = byCode(s(v, 'st'));
     return {
       label: st.temp.months === null ? `${st.name}: temporary placard` : `${st.name}: longest temporary placard`, value: st.temp.months === null ? 'Set by the signer' : `${st.temp.months} months`,
-      sub: `Temporary: ${feeText(st.temp.fee)} · permanent: ${feeText(st.perm.fee)}`,
-      rows: [['Temporary placard lasts', lasts(st, 'temp')], ['Temporary placard costs', feeText(st.temp.fee)], ['After it ends', tempRenew(st)], ['Permanent placard lasts', lasts(st, 'perm')]],
-      table: { caption: `${st.name}: the two placards side by side`, headers: ['', 'Temporary', 'Permanent'], rows: [['Lasts', lasts(st, 'temp'), lasts(st, 'perm')], ['Costs', feeText(st.temp.fee), feeText(st.perm.fee)], ['Renewal', tempRenew(st), renewWord(st)]], align: ['l', 'l', 'l'] },
+      sub: st.temp.fee === null ? `Temporary: ${lcDoc(feeText(st.temp.fee, st))}` : `Temporary: ${feeText(st.temp.fee)} · permanent: ${feeText(st.perm.fee, st)}`,
+      rows: [['Temporary placard lasts', lasts(st, 'temp')], ['Temporary placard costs', feeText(st.temp.fee, st)], ['After it ends', tempRenew(st)], ['Permanent placard lasts', lasts(st, 'perm')]],
+      table: { caption: `${st.name}: permanent and temporary placards compared`, headers: ['', 'Temporary', 'Permanent'], rows: [['Lasts', lasts(st, 'temp'), lasts(st, 'perm')], ['Costs', feeText(st.temp.fee, st), feeText(st.perm.fee, st)], ['Renewal', tempRenew(st), renewWord(st)]], align: ['l', 'l', 'l'] },
       note: official(st),
       example: `Example: ${st.name}`,
+      exampleAide: 'change the state to see your own result',
     };
   }),
 
@@ -116,13 +133,15 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
   signer: (arg = {}) => spec([STATE(), { kind: 'select', id: 'pro', label: 'Who would sign', def: 'np', options: PROFESSIONS.map((p) => ({ value: p.value, label: p.label })) }], arg, (v) => {
     const st = byCode(s(v, 'st')), p = PROFESSIONS.find((x) => x.value === s(v, 'pro'))!;
     const r = signer(st, p.value);
-    const word = { yes: 'Yes', limited: 'Yes, with a limit', no: 'Not on the list', unclear: 'Not named' }[r.v];
+    // Testers 2026-11-14, second pass: a large "Not named" read as a refusal; it is an open question for the office.
+    const word = { yes: 'Yes', limited: 'Yes, with a limit', no: 'Not on the list', unclear: 'Ask first' }[r.v];
     return {
       label: `${st.name}: can a ${p.label.replace(/ \(.*\)/, '').toLowerCase()} sign?`, value: word,
-      sub: r.v === 'yes' ? `Named on ${formRef(st)}` : r.v === 'limited' ? `Named with a limit: ${r.line}` : r.v === 'no' ? `${FormRef(st)} gives a closed list without this profession` : 'The official text names no list of professions: ask the agency',
+      sub: r.v === 'yes' ? `Named on ${formRef(st)}` : r.v === 'limited' ? `Named with a limit: ${r.line}` : r.v === 'no' ? `${FormRef(st)} gives a closed list without this profession` : `The official page names: ${st.cert.join(", ")}, but gives no full list: ask ${office(st)} before you go`,
       rows: [['Professions named', signers(st)], ['Form', st.form], ['Where to apply', st.where]],
       note: official(st),
       example: `Example: a ${lcDoc(p.label)} in ${st.name}`,
+      exampleAide: 'pick your state and the profession to see your own answer',
     };
   }),
 
@@ -139,7 +158,7 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
         ['Rules that apply while parked', same ? `${from.name} rules` : `${to.name} rules (meters, time limits, local permits)`],
         [`Moving to ${to.name}`, `Apply there with ${formRef(to)}`],
       ],
-      note: `Reciprocity: federal regulation 23 CFR 1235.8, read on ${longDate(READ)}. ${official(to)}`,
+      note: `Recognition in other states: federal rule on disability parking, read on ${longDate(READ)}. ${official(to)}`,
       example: `Example: a ${from.name} placard used in ${to.name}`,
     };
   }),
@@ -150,8 +169,8 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const c = cost(st, t, q);
     return {
       label: c === null ? `${st.name}: ${typeWord(t)} placard, form to fill in` : `${st.name}: ${q} ${typeWord(t)} placard${q > 1 ? 's' : ''}`, value: c === null ? st.form : c === 0 ? 'Free' : feeText(c),
-      sub: c === null ? `${askOffice(st, 'Fee not printed on')} · ${lasts(st, t)}` : `${feeText(t === 'perm' ? st.perm.fee : st.temp.fee)} each · ${lasts(st, t)}`,
-      rows: [['Each placard', c === null ? askOffice(st) : feeText(t === 'perm' ? st.perm.fee : st.temp.fee)], ['Placards', String(q)], ['Total', c === null ? NOT_PRINTED : feeText(c)], ['Other placard type', `${typeWord(t === 'perm' ? 'temp' : 'perm')}: ${feeText(t === 'perm' ? st.temp.fee : st.perm.fee)}`]],
+      sub: c === null ? `${askOffice(st, 'Cost not printed on')}` : `${feeText(t === 'perm' ? st.perm.fee : st.temp.fee)} each · ${lasts(st, t)}`,
+      rows: [['Each placard', feeText(t === 'perm' ? st.perm.fee : st.temp.fee, st)], ['Placards', String(q)], ['Total', c === null ? 'Ask the office (see above)' : feeText(c)], ['Lasts', lasts(st, t)], ['Other placard type', `${typeWord(t === 'perm' ? 'temp' : 'perm')}: ${feeText(t === 'perm' ? st.temp.fee : st.perm.fee, st)}`]],
       note: `${official(st)} Office service fees and license plates are not included.`,
       example: `Example: ${q} ${typeWord(t)} placard in ${st.name}`,
     };
@@ -162,8 +181,8 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const st = byCode(s(v, 'st')), t = typeOf(v);
     return {
       label: `${st.name}: the form to start with`, value: st.form,
-      sub: `${feeText(t === 'perm' ? st.perm.fee : st.temp.fee)} · ${lasts(st, t)}`,
-      rows: [['Cost', feeText(t === 'perm' ? st.perm.fee : st.temp.fee)], ['Lasts', lasts(st, t)]],
+      sub: (t === 'perm' ? st.perm.fee : st.temp.fee) === null ? `Cost: ${lcDoc(feeText(null, st))}` : `${feeText(t === 'perm' ? st.perm.fee : st.temp.fee)} · ${lasts(st, t)}`,
+      rows: [['Cost', feeText(t === 'perm' ? st.perm.fee : st.temp.fee, st)], ['Lasts', lasts(st, t)]],
       table: { caption: `Getting a ${typeWord(t)} placard in ${st.name}, step by step`, headers: ['Step', 'What to do'], rows: [
         ['1', `Get ${formRef(st)} (${st.form_title}) from ${st.agency}.`],
         ['2', 'Fill in your part: name, address, driver’s license or ID number.'],

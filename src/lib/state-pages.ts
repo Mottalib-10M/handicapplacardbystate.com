@@ -4,6 +4,7 @@
  */
 import type { FAQ, PageDef } from './page-types';
 import { STATES, feeText, lasts, renewWord, tempRenew, formRef, permSentence, lcFirst, type State } from './engine/placard';
+import { EX } from './tool-specs';
 import { NOTES_1 } from '../content/states/notes-1';
 import { NOTES_2 } from '../content/states/notes-2';
 import { NOTES_3 } from '../content/states/notes-3';
@@ -32,7 +33,7 @@ export function fit(cands: string[], min: number, max: number, what: string): st
   return ok;
 }
 
-const short = (st: State) => (st.perm.kind === 'years' || st.perm.kind === 'birthday' ? `${st.perm.n} years` : st.perm.kind === 'ca' ? '2 years' : st.perm.kind === 'none' || st.perm.kind === 'life' ? 'no end date' : 'a set term');
+const short = (st: State) => (st.perm.kind === 'years' || st.perm.kind === 'birthday' ? `${st.perm.n} years` : st.perm.kind === 'ca' ? 'up to 2 years' : st.perm.kind === 'none' || st.perm.kind === 'life' ? 'no end date' : 'a set term');
 const feeWord = (x: number | null) => (x === null ? 'a fee' : x === 0 ? 'free' : feeText(x));
 
 export function titleOf(st: State): string {
@@ -66,14 +67,17 @@ export function statePages(): PageDef[] {
     const note = NOTES[st.code];
     if (!note) throw new Error(`No note for ${st.code}`);
     const kw = `${st.name} handicap placard`;
-    const tempFee = feeText(st.temp.fee), permFee = feeText(st.perm.fee);
+    const tempFee = feeText(st.temp.fee, st), permFee = feeText(st.perm.fee, st);
+    // Card of the "Next steps" links: only what the form prints (an unknown is said on the page itself).
+    const permBits = [st.perm.fee === null ? null : lcFirst(feeText(st.perm.fee)), st.perm.kind === null ? null : lcFirst(lasts(st, 'perm'))].filter(Boolean).join(', ');
+    const never = st.perm.kind === 'none' || st.perm.kind === 'life';
     return {
       id: st.slug, group: 'states', order: 200 + i, slug: st.slug,
       nav: st.name,
-      card: `${st.form}: permanent ${lcFirst(permFee)}, ${lcFirst(lasts(st, 'perm'))}; temporary ${lcFirst(tempFee)}.`,
+      card: `${st.form}: permanent placard ${permBits || 'on the form of your state'}${st.temp.fee === null ? '' : `; temporary ${lcFirst(feeText(st.temp.fee))}`}.`,
       title: titleOf(st), description: descriptionOf(st),
       h1: `${kw}: ${formRef(st)}, cost and how long it lasts`,
-      intro: permSentence(st, kw),
+      intro: permSentence(st, kw, { year: EX.year, month: EX.month }),
       resume: `${note.resume} ${EXTRA[st.code] ?? ''} Source: ${st.agency}, ${st.form} (“${st.form_title}”), read on November 13, 2026.`.replace(/\s+/g, ' '),
       faqs: FAQS[st.code] ?? [],
       body: (h) => `
@@ -85,12 +89,13 @@ ${h.table(['', 'Permanent placard', 'Temporary placard'], [
   ['Cost', permFee, tempFee],
   ['Lasts', lasts(st, 'perm'), lasts(st, 'temp')],
   ['Renewal', renewWord(st), tempRenew(st)],
-], `${st.name}: the two placards on ${formRef(st)}`)}
+], `${st.name}: permanent and temporary placards compared (${formRef(st)})`)}
 <h2>Renewing the ${kw}</h2>
 <p>${note.renew}</p>
 `,
       tool: 'state', toolArg: { st: st.code },
-      related: ['handicap-placard-renewal', 'who-can-sign-a-handicap-placard-form', 'handicap-placard-in-another-state', 'temporary-handicap-placard'],
+      // A placard that never expires has nothing to renew (tester 1, 2026-11-14, second pass): the cost guide instead.
+      related: [never ? 'handicap-placard-cost' : 'handicap-placard-renewal', 'who-can-sign-a-handicap-placard-form', 'handicap-placard-in-another-state', 'temporary-handicap-placard'],
       sources: [`st_${st.code}`, ...(st.form_url && st.form_url !== st.page ? [`form_${st.code}`] : []), 'cfr_1235'],
     };
   });

@@ -1,8 +1,8 @@
 /** Declarative calculators (src/lib/tool-specs.ts), rendered by components/calc/SpecTool.tsx. */
 export type V = Record<string, number | string>;
-export interface NumIn { kind?: 'num'; id: string; label: string; def: number; unit?: string; max?: number; decimals?: number; help?: string; adv?: boolean; wide?: boolean; /** Short name in the summary of the folded fields. */ short?: string }
-export interface ChoiceIn { kind: 'choice'; id: string; label: string; def: string; options: Array<{ value: string; label: string }>; help?: string; adv?: boolean; wide?: boolean; short?: string }
-export interface SelectIn { kind: 'select'; id: string; label: string; def: string; options: Array<{ value: string; label: string }>; /** Options that depend on the other fields (states priced for the chosen trade). */ dyn?: (v: V) => Array<{ value: string; label: string }>; help?: string; adv?: boolean; wide?: boolean; short?: string }
+export interface NumIn { kind?: 'num'; id: string; label: string; def: number; unit?: string; max?: number; decimals?: number; help?: string; adv?: boolean; wide?: boolean; /** Short name in the summary of the folded fields. */ short?: string; show?: (v: V) => boolean }
+export interface ChoiceIn { kind: 'choice'; id: string; label: string; def: string; options: Array<{ value: string; label: string }>; help?: string; adv?: boolean; wide?: boolean; short?: string; show?: (v: V) => boolean }
+export interface SelectIn { kind: 'select'; id: string; label: string; def: string; options: Array<{ value: string; label: string }>; /** Options that depend on the other fields (states priced for the chosen trade). */ dyn?: (v: V) => Array<{ value: string; label: string }>; help?: string; adv?: boolean; wide?: boolean; short?: string; /** Shown only when it changes the answer. */ show?: (v: V) => boolean }
 export type Input = NumIn | ChoiceIn | SelectIn;
 export interface ToolOut {
   label: string; value: string; sub?: string;
@@ -14,6 +14,8 @@ export interface ToolOut {
   example?: string;
   /** Replaces the generic "change a figure to see yours" after the example (a survey figure is never "yours"). */
   exampleAide?: string;
+  /** A way on, under the result (home page: the page of the state picked). */
+  link?: { href: string; label: string };
 }
 /** A door by profile (brief of 2026-11-10, rule 2): a button above the fields that sets a few of them at once. */
 export interface Profile { label: string; set: V }

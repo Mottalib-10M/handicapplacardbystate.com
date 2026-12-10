@@ -74,7 +74,7 @@
    "code": "AZ",
    "name": "Arizona",
    "agency": "Arizona Department of Transportation, Motor Vehicle Division",
-   "where": "an MVD office or ServiceArizona",
+   "where": "an MVD office or ServiceArizona (the MVD website)",
    "page": "https://azdot.gov/faq/how-do-i-renew-disability-placard",
    "form": "Form 96-0104",
    "form_title": "Disability / hearing impaired plate and placard application (renewal or replacement: Form 40-0112)",
@@ -152,7 +152,7 @@
    "temp": {
     "months": 6,
     "fee": 6,
-    "renew": "Up to 180 days; not renewed more than six times in a row"
+    "renew": "Up to 180 days; renewable, but not more than six times in a row"
    },
    "cert": [
     "physician",
@@ -1551,7 +1551,7 @@
     "renew": "Up to 6 months"
    },
    "cert": [
-    "physician (MD or DO)",
+    "physician (medical doctor or osteopath)",
     "chiropractor",
     "advanced nurse practitioner",
     "physician’s assistant"

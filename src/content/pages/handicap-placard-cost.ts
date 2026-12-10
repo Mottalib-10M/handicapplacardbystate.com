@@ -18,11 +18,11 @@ export default definePage({
   faqs: [
     { q: 'Is a handicap placard free?', a: `The permanent placard is free in ${K.C.permFree} of the ${K.C.total} jurisdictions we read. A temporary one is free in ${K.C.tempFree}. Office service fees, where they exist, are not included. For the other jurisdictions, the form we read either prints a fee or prints none; a missing fee is marked “not stated”, never assumed to be zero.` },
     { q: 'Does a second placard cost more?', a: 'Where the form charges, it charges per placard: two placards cost twice the fee. North Carolina caps the number at two, at $5 each. The calculator multiplies the fee by the number you choose. Where the placard is free, a second one is free too.' },
-    { q: 'How many placards can one person get?', a: 'The federal model, 23 CFR 1235.4, asks states to issue one additional placard on request to an applicant who has no special license plates, so two in general. The same rule applies to temporary placards under 1235.5. Some states print their own limit, such as North Carolina, which caps the number at two.' },
+    { q: 'How many placards can one person get?', a: 'The federal model asks states to issue one additional placard on request to an applicant who has no special license plates, so two in general. The same rule applies to temporary placards under 1235.5. Some states print their own limit, such as North Carolina, which caps the number at two.' },
   ],
   body: (h) => `
 <h2>Handicap placard cost for a permanent placard</h2>
-<p>The federal model in 23 CFR part 1235 does not set a fee, and most states charge nothing. The exceptions are small sums: ${list(permPaid, 'perm')}. Idaho’s $25 is listed as an extra initial fee on form ITD 3392.</p>
+<p>The federal model does not set a fee, and most states charge nothing. The exceptions are small sums: ${list(permPaid, 'perm')}. Idaho’s $25 is listed as an extra initial fee on form ITD 3392.</p>
 ${h.mini('cost', { t: 'What your placards cost', p: ['st', 'type', 'q'] })}
 <h2>Temporary placards</h2>
 <p>${tempPaid.length} jurisdictions charge for a temporary placard: ${list(tempPaid, 'temp')}. Florida’s second temporary permit within a year of the first is free, and Hawaii charges $12 again for each renewal.</p>

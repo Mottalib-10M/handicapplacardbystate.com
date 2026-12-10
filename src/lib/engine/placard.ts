@@ -3,6 +3,7 @@
  * official forms and pages read on 2026-11-13). Pure functions: no figure is typed here, every one comes from the data.
  */
 import D from '../../data/states.json';
+import SG from '../../data/sigles.json';
 
 export type PermKind = 'years' | 'none' | 'ca' | 'birthday' | 'provider' | 'local' | 'life' | null;
 export interface State {
@@ -24,11 +25,19 @@ export const STATE_OPTIONS = [...STATES].sort((a, b) => a.name.localeCompare(b.n
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** Answer of the official form when it prints nothing (testers 2026-11-14: never "Not stated" as the answer). */
+/** Answer of the official form when it prints nothing, without a state (testers 2026-11-14: never "Not stated"). */
 export const NOT_PRINTED = 'Not printed on the form';
-/** A fee as the reader reads it: "Free", "$5", "$26.50", or "Not printed on the form". */
-export function feeText(x: number | null): string {
-  if (x === null) return NOT_PRINTED;
+/** The office to ask, from the state's "where to apply" ("your county license plate issuing office"). */
+export const officeOf = (st: State) => (/^(your|any|a|an|the) /i.test(st.where) ? st.where.split(/,| or /)[0].replace(/^\w+/, (w) => w.toLowerCase()) : 'the office where you apply');
+/**
+ * What the form does not print, with what to do (testers 2026-11-14, second pass: "Not printed on the form" alone
+ * reads as "we don't know"; the Colorado wording says what to do): "Not printed on form DR 2219: ask your county
+ * motor vehicle office before you go".
+ */
+export const notPrinted = (st: State) => `Not printed on ${formRef(st)}: ask ${officeOf(st)} before you go`;
+/** A fee as the reader reads it: "Free", "$5", "$26.50", or, unknown, what to do (with the state) or NOT_PRINTED. */
+export function feeText(x: number | null, st?: State): string {
+  if (x === null) return st ? notPrinted(st) : NOT_PRINTED;
   if (x === 0) return 'Free';
   return Number.isInteger(x) ? `$${x}` : `$${x.toFixed(2)}`;
 }
@@ -39,12 +48,13 @@ export function lasts(s: State, type: 'perm' | 'temp'): string {
   switch (s.perm.kind) {
     case 'years': return `${s.perm.n} years`;
     case 'birthday': return `${s.perm.n} years, ending on your birthday`;
-    case 'ca': return '2 years, to June 30 of an odd-numbered year';
+    // Testers 2026-11-14, second pass: "2 years" beside an end date 15 months away read as an error.
+    case 'ca': return 'Until June 30 of an odd-numbered year, so up to 2 years';
     case 'none': return 'No expiration date';
     case 'life': return 'For life';
     case 'provider': return s.perm.n ? `Set by your medical professional, up to ${s.perm.n} years` : 'Set by your medical professional';
     case 'local': return 'Set by the local office that issues it';
-    default: return NOT_PRINTED;
+    default: return notPrinted(s);
   }
 }
 
@@ -60,14 +70,18 @@ export function formRef(s: State): string {
 }
 
 /** The permanent placard's fee and length in one plain sentence, without "not stated" in the middle of it. */
-export function permSentence(s: State, subject: string): string {
+export function permSentence(s: State, subject: string, ex: { year: number; month: number } = { year: 2026, month: 3 }): string {
   const fee = s.perm.fee, k = s.perm.kind;
+  // California: the rule and the end date of the example, from the same calculation as the checker (expiry).
+  const ca = () => `ends on June 30 of an odd-numbered year, so it lasts up to ${s.perm.n} years (issued in ${MONTHS[ex.month - 1]} ${ex.year}, it ends on ${expiry(s, 'perm', ex.year, ex.month).text})`;
   const length = k === 'none' ? 'never expires' : k === 'life' ? 'stays valid for life' : k === 'local' ? 'lasts as long as the local office that issues it decides'
-    : k === 'provider' ? `lasts as long as your medical professional sets${s.perm.n ? `, up to ${s.perm.n} years` : ''}` : k === null ? null : `lasts ${lcFirst(lasts(s, 'perm'))}`;
-  if (fee === null && length === null) return `The form for the ${subject} prints neither its fee nor how long it lasts: ask the office where you apply.`;
-  if (fee === null) return `The ${subject} for a permanent disability ${length}; its form does not print the fee, so ask the office where you apply.`;
+    : k === 'provider' ? `lasts as long as your medical professional sets${s.perm.n ? `, up to ${s.perm.n} years` : ''}` : k === 'ca' ? ca() : k === null ? null : `lasts ${lcFirst(lasts(s, 'perm'))}`;
+  // An unknown is followed by what to do (testers 2026-11-14, second pass).
+  const ask = `ask ${officeOf(s)} before you go`;
+  if (fee === null && length === null) return `The form for the ${subject}, ${formRef(s)}, prints neither its cost nor how long it lasts: ${ask}.`;
+  if (fee === null) return `The ${subject} for a permanent disability ${length}; ${formRef(s)} does not print the cost: ${ask}.`;
   const price = fee === 0 ? 'is free' : `costs ${feeText(fee)}`;
-  if (length === null) return `The ${subject} for a permanent disability ${price}; its form does not print how long it lasts.`;
+  if (length === null) return `The ${subject} for a permanent disability ${price}; ${formRef(s)} does not print how long it lasts: ${ask}.`;
   return `The ${subject} for a permanent disability ${price} and ${length}.`;
 }
 
@@ -96,31 +110,56 @@ export function expiry(s: State, type: 'perm' | 'temp', year: number, month: num
     case 'life': return { year: null, month: null, text: 'Never: valid for life' };
     case 'provider': return { year: null, month: null, text: 'The date your medical professional sets' };
     case 'local': return { year: null, month: null, text: 'The date your local issuing office prints' };
-    default: return { year: null, month: null, text: 'Not printed on the form: look at the date on your placard' };
+    default: return { year: null, month: null, text: notPrinted(s) };
   }
 }
 
-/** Whether a renewal asks for a new medical certification, in words. */
+/**
+ * Whether a renewal asks for a new medical form, in words that answer the question alone (testers 2026-11-14,
+ * second pass: "Renewal: Yes" read as "yes, renewable", and the signer is not always a doctor).
+ */
 export function renewWord(s: State): string {
   if (s.perm.kind === 'none' || s.perm.kind === 'life') return 'Nothing to renew, it does not expire';
   if (s.renew_doctor === 'partly') return `Depends on your case. ${s.renew_text}`;
-  return { no: 'No new doctor’s form', yes: 'Yes, a new doctor’s form' }[s.renew_doctor ?? 'x'] ?? `${NOT_PRINTED}, so ask the office where you apply`;
+  return { no: 'No new medical form needed', yes: 'A new signed medical form each time' }[s.renew_doctor ?? 'x'] ?? notPrinted(s);
 }
 
 /** What happens to a temporary placard when it ends, without the source's "not stated on the page we read". */
-export const tempRenew = (s: State) => (/^Not stated/.test(s.temp.renew) ? `${NOT_PRINTED}, so ask the office where you apply` : s.temp.renew);
+export const tempRenew = (s: State) => (/^Not stated/.test(s.temp.renew) ? notPrinted(s) : s.temp.renew);
+
+/**
+ * Agency abbreviations, spelled out at their first use (testers 2026-11-14, second pass: "DMV", "MVD" never explained).
+ * The long forms are the agencies' own names, as written in src/data/states.json.
+ */
+export const SIGLES: Array<[string, string]> = (SG as unknown as { sigles: Array<[string, string]> }).sigles;
+/** Spells out each abbreviation at its first use in `texts` (read in order), unless already followed by its long form. */
+export function spellOut(texts: string[]): string[] {
+  const done = new Set<string>();
+  return texts.map((t) => {
+    let x = t;
+    for (const [s, long] of SIGLES) {
+      if (done.has(s)) continue;
+      // Not inside a form number ("MVD 10383", "DMV-41-TR"); "Washington, DC" already says what it is.
+      const at = new RegExp(`(?<![\\w-])(?<!Washington, )${s}(?![\\w-])(?! ?\\d)`), m = at.exec(x);
+      if (!m) { if (new RegExp(`Washington, ${s}\\b`).test(x)) done.add(s); continue; }
+      done.add(s);
+      if (!/^ \(/.test(x.slice(m.index + s.length))) x = x.slice(0, m.index + s.length) + ` (${long})` + x.slice(m.index + s.length);
+    }
+    return x;
+  });
+}
 
 /** Professions a reader may ask about, and the words that identify them on a form. */
 export const PROFESSIONS = [
-  { value: 'md', label: 'Physician (MD or DO)', re: /physician|doctor|medical doctor|osteopath|healing arts|medical provider|health care provider|health professional|medical professional|medical practitioner|health care practitioner|medical authority|medical certification|surgeon/i, strict: /physician|doctor|osteopath|surgeon|healing arts/i },
-  { value: 'pa', label: 'Physician assistant (PA)', re: /physician['’]?s? assistant|physician associate|\bPA\b/i },
-  { value: 'np', label: 'Nurse practitioner (NP or APRN)', re: /nurse practitioner|advanced practice|advanced registered nurse|APRN|advance practice|advanced-practice/i },
+  { value: 'md', label: 'Doctor (medical doctor or osteopath)', re: /physician|doctor|medical doctor|osteopath|healing arts|medical provider|health care provider|health professional|medical professional|medical practitioner|health care practitioner|medical authority|medical certification|surgeon/i, strict: /physician|doctor|osteopath|surgeon|healing arts/i },
+  { value: 'pa', label: 'Physician assistant', re: /physician['’]?s? assistant|physician associate|\bPA\b/i },
+  { value: 'np', label: 'Nurse practitioner', re: /nurse practitioner|advanced practice|advanced registered nurse|APRN|advance practice|advanced-practice/i },
   { value: 'ch', label: 'Chiropractor', re: /chiropract/i },
   { value: 'pod', label: 'Podiatrist', re: /podiatr/i },
   { value: 'opt', label: 'Optometrist', re: /optometr/i },
   { value: 'pt', label: 'Physical therapist', re: /physical therapist/i },
   { value: 'ot', label: 'Occupational therapist', re: /occupational therapist/i },
-  { value: 'rn', label: 'Registered nurse (RN)', re: /registered nurse(?! practitioner)|public health nurse/i },
+  { value: 'rn', label: 'Registered nurse', re: /registered nurse(?! practitioner)|public health nurse/i },
 ] as const;
 export type Signer = 'yes' | 'limited' | 'no' | 'unclear';
 /**

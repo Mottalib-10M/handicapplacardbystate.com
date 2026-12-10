@@ -135,3 +135,24 @@ describe('second pass of the naive testers', () => {
     expect(out.label).toBe('Colorado, permanent placard: valid until');
   });
 });
+
+describe('audit of 2026-12-10', () => {
+  it('Ohio: the $8 standard placard is computed, the $15 one with no expiration is shown beside it (BMV 4826, 3/26)', () => {
+    const out = getTool('state', { st: 'OH' }).run({ st: 'OH', type: 'perm', m: '3', y: '2026', b: '9' } as never);
+    expect(out.value).toBe('$8');
+    expect(out.sub).toContain('up to 10 years');
+    const rows = Object.fromEntries(out.rows.map((r) => [r[0], r[1]]));
+    expect(rows['Also sold']).toBe('Permanent placard with no expiration: $15');
+    expect(rows['Renewal']).toBe('Standard placard: $8, no more than 90 days before it expires; the $15 permanent placard does not expire');
+    const oh = statePages().find((p) => p.slug === byCode('OH').slug)!;
+    expect(oh.description).not.toMatch(/\$15/);
+    expect(oh.description).not.toMatch(/\ba \$8/);
+  });
+  it('California: a podiatrist may sign, with a limit (REG 195)', () => {
+    expect(signer(byCode('CA'), 'pod').v).toBe('limited');
+  });
+  it('New York: a temporary permit lasts up to 6 months (MV-664.1)', () => expect(lasts(byCode('NY'), 'temp')).toBe('Up to 6 months'));
+  it('no description writes "form Form"', () => {
+    for (const p of statePages()) expect(p.description, p.slug).not.toMatch(/form Form/);
+  });
+});

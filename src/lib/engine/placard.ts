@@ -9,10 +9,15 @@ export type PermKind = 'years' | 'none' | 'ca' | 'birthday' | 'provider' | 'loca
 export interface State {
   code: string; name: string; slug: string; agency: string; where: string; page: string;
   form: string; form_title: string; form_url: string | null; via: 'direct' | 'index'; read: string;
-  perm: { kind: PermKind; n: number | null; fee: number | null; text: string };
+  /** alt: a second long-term placard sold beside the one computed (Ohio: $15, no expiration). */
+  perm: { kind: PermKind; n: number | null; fee: number | null; text: string; alt?: { fee: number; label: string } };
   temp: { months: number | null; fee: number | null; renew: string };
   cert: string[]; cert_full: boolean;
   renew_doctor: 'no' | 'yes' | 'partly' | null; renew_text: string;
+  /** Renewal rule in words when the form prints one that is not about the medical form (Ohio). */
+  renew_word?: string;
+  /** The state law read for a rule the form does not print (Florida renewal). */
+  law?: { url: string; label: string };
 }
 export const STATES = (D as unknown as { states: State[] }).states;
 export const READ: string = (D as unknown as { read: string }).read;
@@ -41,6 +46,10 @@ export function feeText(x: number | null, st?: State): string {
   if (x === 0) return 'Free';
   return Number.isInteger(x) ? `$${x}` : `$${x.toFixed(2)}`;
 }
+/** The permanent fee with the second option where there is one: "$8 standard, $15 with no expiration". */
+export const permFeeText = (st: State): string => (st.perm.alt ? `${feeText(st.perm.fee)} standard, ${feeText(st.perm.alt.fee)} ${st.perm.alt.label}` : feeText(st.perm.fee, st));
+/** The second option alone, as a line of its own: "Permanent placard with no expiration: $15". */
+export const altText = (st: State): string | null => (st.perm.alt ? `Permanent placard ${st.perm.alt.label}: ${feeText(st.perm.alt.fee)}` : null);
 
 /** How long a placard of this type lasts, in words. */
 export function lasts(s: State, type: 'perm' | 'temp'): string {
@@ -82,7 +91,8 @@ export function permSentence(s: State, subject: string, ex: { year: number; mont
   if (fee === null) return `The ${subject} for a permanent disability ${length}; ${formRef(s)} does not print the cost: ${ask}.`;
   const price = fee === 0 ? 'is free' : `costs ${feeText(fee)}`;
   if (length === null) return `The ${subject} for a permanent disability ${price}; ${formRef(s)} does not print how long it lasts: ${ask}.`;
-  return `The ${subject} for a permanent disability ${price} and ${length}.`;
+  const alt = s.perm.alt ? ` A permanent placard ${s.perm.alt.label} is also sold, for ${feeText(s.perm.alt.fee)}.` : '';
+  return `The ${subject} for a permanent disability ${price} and ${length}.${alt}`;
 }
 
 /** The next June 30 of an odd-numbered year on or after the month of issue (California, REG 195 cycle). */
@@ -120,6 +130,7 @@ export function expiry(s: State, type: 'perm' | 'temp', year: number, month: num
  */
 export function renewWord(s: State): string {
   if (s.perm.kind === 'none' || s.perm.kind === 'life') return 'Nothing to renew, it does not expire';
+  if (s.renew_word) return s.renew_word;
   if (s.renew_doctor === 'partly') return `Depends on your case. ${s.renew_text}`;
   return { no: 'No new medical form needed', yes: 'A new signed medical form each time' }[s.renew_doctor ?? 'x'] ?? notPrinted(s);
 }

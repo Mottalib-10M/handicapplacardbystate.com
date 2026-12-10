@@ -161,7 +161,8 @@
     "optometrist",
     "physician assistant",
     "nurse practitioner",
-    "certified nurse midwife"
+    "certified nurse midwife",
+    "podiatrist (foot or ankle condition only)"
    ],
    "cert_full": true,
    "renew_doctor": "no",
@@ -323,8 +324,12 @@
     "certifying medical authority"
    ],
    "cert_full": false,
-   "renew_doctor": null,
-   "renew_text": "The form must be signed by the certifying authority within the last 12 months.",
+   "renew_doctor": "partly",
+   "renew_text": "The first renewal of a permanent permit, for another 4 years, needs no new certificate of disability; after that, a certificate issued within the last 12 months (Florida Statutes 320.0848).",
+   "law": {
+    "url": "http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0320/Sections/0320.0848.html",
+    "label": "Florida Statutes, section 320.0848: disabled parking permits, renewal (read December 10, 2026)"
+   },
    "slug": "florida-handicap-placard",
    "read": "2026-11-13"
   },
@@ -1035,9 +1040,9 @@
     "text": "Set by the local issuing office; every permit has an expiration date"
    },
    "temp": {
-    "months": null,
+    "months": 6,
     "fee": null,
-    "renew": "Set by the local issuing office"
+    "renew": "Up to 6 months"
    },
    "cert": [
     "physician"
@@ -1122,8 +1127,12 @@
    "perm": {
     "kind": "provider",
     "n": 10,
-    "fee": 15,
-    "text": "Standard placard up to 10 years ($8); permanent placard with no expiration ($15)"
+    "fee": 8,
+    "text": "Standard placard over 6 months and up to 10 years ($8); permanent placard with no expiration ($15)",
+    "alt": {
+     "fee": 15,
+     "label": "with no expiration"
+    }
    },
    "temp": {
     "months": 6,
@@ -1140,6 +1149,7 @@
    "cert_full": true,
    "renew_doctor": null,
    "renew_text": "A standard placard renews for $8, no more than 90 days before it expires.",
+   "renew_word": "Standard placard: $8, no more than 90 days before it expires; the $15 permanent placard does not expire",
    "slug": "ohio-handicap-placard",
    "read": "2026-11-13"
   },

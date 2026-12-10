@@ -13,7 +13,7 @@ import * as E from './engine/placard';
 
 export const KIT = {
   P, EX, READ: E.READ, STATES: E.STATES, S: E.byCode, C: E.counts(),
-  fee: E.feeText, lasts: E.lasts, expiry: E.expiry, signer: E.signer, cost: E.cost, renewWord: E.renewWord, PROFESSIONS: E.PROFESSIONS,
+  fee: E.feeText, permFee: E.permFeeText, lasts: E.lasts, expiry: E.expiry, signer: E.signer, cost: E.cost, renewWord: E.renewWord, PROFESSIONS: E.PROFESSIONS,
   num: (x: number) => formatNumber(x, 0), day: longDate,
 };
 export type Kit = typeof KIT;

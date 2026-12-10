@@ -5,7 +5,7 @@ const ST = K.STATES;
 const permPaid = ST.filter((s) => (s.perm.fee ?? 0) > 0).sort((a, b) => (b.perm.fee ?? 0) - (a.perm.fee ?? 0));
 const permNone = ST.filter((s) => s.perm.fee === null);
 const tempPaid = K.C.tempPaid;
-const list = (a: typeof ST, t: 'perm' | 'temp') => a.map((s) => `${s.name} (${K.fee(t === 'perm' ? s.perm.fee : s.temp.fee)})`).join(', ');
+const list = (a: typeof ST, t: 'perm' | 'temp') => a.map((s) => `${s.name} (${t === 'perm' ? K.permFee(s) : K.fee(s.temp.fee)})`).join(', ');
 
 export default definePage({
   id: 'handicap-placard-cost', group: 'guides', order: 106, slug: 'handicap-placard-cost',

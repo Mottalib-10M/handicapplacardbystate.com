@@ -46,8 +46,8 @@ export const HOME = {
   /** Open sections. */
   guide: (h: Helpers) => `
 <h2>Handicap placard by state: the four rules that differ</h2>
-<p><strong>The cost.</strong> Most states charge nothing for a permanent placard. The exceptions are small: ${permPaid.map((s) => `${s.name} ${K.fee(s.perm.fee)}`).join(', ')}. The forms of the other ${noFee.length} print no fee (${names(noFee)}): ask the office before you go. Temporary placards are more often paid. The ${h.a('handicap-placard-cost', 'cost guide')} lists every fee.</p>
-<p><strong>How long it lasts.</strong> Fixed terms from ${C.minYears} to ${C.maxYears} years are the rule. Florida, Michigan and Nebraska end it on your birthday; Maine and Ohio let the professional set the length; and ${never.length} issue permanent placards that never expire (${names(never)}).</p>
+<p><strong>The cost.</strong> Most states charge nothing for a permanent placard. The exceptions are small: ${permPaid.map((s) => `${s.name} (${K.permFee(s)})`).join(', ')}. The forms of the other ${noFee.length} print no fee (${names(noFee)}): ask the office before you go. Temporary placards are more often paid. The ${h.a('handicap-placard-cost', 'cost guide')} lists every fee.</p>
+<p><strong>How long it lasts.</strong> Fixed terms from ${C.minYears} to ${C.maxYears} years are the rule. Florida, Michigan and Nebraska end it on your birthday; Maine and Ohio let the professional set the length; and ${never.length} issue permanent placards that never expire (${names(never)}). ${ST.filter((s) => s.perm.alt).map((s) => `${s.name} also sells a ${K.fee(s.perm.alt!.fee)} permanent placard ${s.perm.alt!.label}, beside its standard one.`).join(' ')}</p>
 <p><strong>Who signs.</strong> The federal model speaks of a licensed physician (${h.src('cfr_1235_4', 'federal rule')}), but most states add other professions: physician assistants, nurse practitioners, chiropractors, optometrists, podiatrists, therapists. The ${h.a('who-can-sign-a-handicap-placard-form', 'signer checker')} answers for one profession and one state.</p>
 <p><strong>Renewal.</strong> ${noDoc.length} states renew without a new medical certification; others want one each time, sometimes dated within 60 or 90 days. The ${h.a('handicap-placard-renewal', 'renewal guide')} sorts them.</p>
 <h2>Temporary placards and trips</h2>
@@ -60,7 +60,7 @@ export const HOME = {
   folds: [
     // Testers 2026-11-14, second pass: the 51 state cards took six phone screens; folded under its title.
     { id: 'table', title: 'All 50 states and DC in one table', html: (h: Helpers) => `
-${h.table(['State', 'Form', 'Permanent placard: cost', 'Lasts', 'Temporary placard: cost', 'Temporary placard: length'], sorted.map((s) => [h.a(s.slug, s.name), s.form, K.fee(s.perm.fee, s), K.lasts(s, 'perm'), K.fee(s.temp.fee, s), K.lasts(s, 'temp')]), `Disability parking placards of the 50 states and DC, read on ${K.day(K.READ)}`)}
+${h.table(['State', 'Form', 'Permanent placard: cost', 'Lasts', 'Temporary placard: cost', 'Temporary placard: length'], sorted.map((s) => [h.a(s.slug, s.name), s.form, K.permFee(s), K.lasts(s, 'perm'), K.fee(s.temp.fee, s), K.lasts(s, 'temp')]), `Disability parking placards of the 50 states and DC, read on ${K.day(K.READ)}`)}
 ` },
     { id: 'apply', title: 'How an application works, step by step', html: (h: Helpers) => `
 <p>The form you need is the one of the state where you live, not where your doctor practices. Your part asks for your name, address and usually your driver’s license or state ID number. The medical part is certified by a professional the form names. Then the form goes where your state says: in many states a county office (a tax collector, a county clerk, a treasurer or a tag office), elsewhere a state motor vehicle office, by mail, or online where it is offered.</p>

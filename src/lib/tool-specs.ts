@@ -5,7 +5,7 @@
  * This file ships to the browser.
  */
 import type { ToolSpec, V, Input, ToolOut } from './tool-types';
-import { STATES, STATE_OPTIONS, MONTHS, PROFESSIONS, byCode, feeText, lasts, expiry, renewWord, tempRenew, formRef, signer, cost, READ, officeOf, spellOut, type State } from './engine/placard';
+import { STATES, STATE_OPTIONS, MONTHS, PROFESSIONS, byCode, feeText, permFeeText, altText, lasts, expiry, renewWord, tempRenew, formRef, signer, cost, READ, officeOf, spellOut, type State } from './engine/placard';
 
 const s = (v: V, k: string) => String(v[k]);
 const n = (v: V, k: string) => Number(v[k]) || 0;
@@ -69,11 +69,13 @@ function answer(v: V, home = false): ToolOut {
     label: head[0], value: head[1], sub: head[2],
     rows: [
       ['Cost', feeText(fee, st)],
+      // Ohio: the second long-term placard, beside the standard one computed here.
+      ...(t === 'perm' && altText(st) ? [['Also sold', altText(st)!] as [string, string]] : []),
       ['Form to fill in', st.form],
       ['How long it lasts', long],
       ['Ends around', end.text],
       ['Who can sign the medical part', signers(st)],
-      t === 'perm' ? ['New medical form to renew?', renewWord(st)] : ['When it ends', tempRenew(st)],
+      t === 'perm' ? [st.renew_word ? 'Renewal' : 'New medical form to renew?', renewWord(st)] : ['When it ends', tempRenew(st)],
       ['Where to apply', st.where],
     ],
     note: official(st),
@@ -104,7 +106,7 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
       sub: !known ? `The form prints no end date: look at the date on your placard, or ask ${office(st)}.` : t === 'perm' ? `Renewal: ${lcDoc(doctor)}` : `Temporary placards: ${lcDoc(tempRenew(st))}`,
       rows: [
         ['Ends', end.text],
-        ['New medical form to renew?', doctor],
+        [st.renew_word && t === 'perm' ? 'Renewal' : 'New medical form to renew?', doctor],
         ['What the state says', t === 'perm' ? st.renew_text : tempRenew(st)],
         ['Renewal fee', never ? 'Nothing to renew' : t === 'perm' ? feeText(st.perm.fee, st) : feeText(st.temp.fee, st)],
         ['Form', st.form],
@@ -120,9 +122,9 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const st = byCode(s(v, 'st'));
     return {
       label: st.temp.months === null ? `${st.name}: temporary placard` : `${st.name}: longest temporary placard`, value: st.temp.months === null ? 'Set by the signer' : `${st.temp.months} months`,
-      sub: st.temp.fee === null ? `Temporary: ${lcDoc(feeText(st.temp.fee, st))}` : `Temporary: ${feeText(st.temp.fee)} · permanent: ${feeText(st.perm.fee, st)}`,
+      sub: st.temp.fee === null ? `Temporary: ${lcDoc(feeText(st.temp.fee, st))}` : `Temporary: ${feeText(st.temp.fee)} · permanent: ${permFeeText(st)}`,
       rows: [['Temporary placard lasts', lasts(st, 'temp')], ['Temporary placard costs', feeText(st.temp.fee, st)], ['After it ends', tempRenew(st)], ['Permanent placard lasts', lasts(st, 'perm')]],
-      table: { caption: `${st.name}: permanent and temporary placards compared`, headers: ['', 'Temporary', 'Permanent'], rows: [['Lasts', lasts(st, 'temp'), lasts(st, 'perm')], ['Costs', feeText(st.temp.fee, st), feeText(st.perm.fee, st)], ['Renewal', tempRenew(st), renewWord(st)]], align: ['l', 'l', 'l'] },
+      table: { caption: `${st.name}: permanent and temporary placards compared`, headers: ['', 'Temporary', 'Permanent'], rows: [['Lasts', lasts(st, 'temp'), lasts(st, 'perm')], ['Costs', feeText(st.temp.fee, st), permFeeText(st)], ['Renewal', tempRenew(st), renewWord(st)]], align: ['l', 'l', 'l'] },
       note: official(st),
       example: `Example: ${st.name}`,
       exampleAide: 'change the state to see your own result',

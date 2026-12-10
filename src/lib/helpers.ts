@@ -9,13 +9,14 @@ import { PLANNED_IDS } from './planned';
 
 const esc = (s: string | number) => String(s).replace(/&(?!(?:[a-z]+|#\d+);)/g, '&amp;').replace(/</g, '&lt;');
 import D from '../data/states.json';
-type St = { code: string; name: string; agency: string; page: string; form: string; form_url: string | null };
+type St = { code: string; name: string; agency: string; page: string; form: string; form_url: string | null; law?: { url: string; label: string } };
 /** Source registry: params-2026.json, plus each state's official page (st_TX) and form (form_TX). */
 export const SOURCES: Record<string, { url: string; label: string }> = Object.fromEntries([
   ...Object.entries((P as unknown as { sources: Record<string, { url: string; label: { en: string } }> }).sources).map(([k, v]) => [k, { url: v.url, label: v.label.en }]),
   ...(D as unknown as { states: St[] }).states.flatMap((s) => [
     [`st_${s.code}`, { url: s.page, label: `${s.agency}: disability parking page (read November 13, 2026)` }],
-    ...(s.form_url ? [[`form_${s.code}`, { url: s.form_url, label: `${s.name} form ${s.form} (read November 13, 2026)` }]] : []),
+    ...(s.form_url ? [[`form_${s.code}`, { url: s.form_url, label: `${s.name} ${/^(State )?Form\b/.test(s.form) ? s.form : `form ${s.form}`} (read November 13, 2026)` }]] : []),
+    ...(s.law ? [[`law_${s.code}`, s.law]] : []),
   ]),
 ]);
 /** Column name as plain text, for the `data-label` of each cell (phone cards, lib/tableaux.ts). */

@@ -3,7 +3,7 @@
  * is written by hand for each state in src/content/states/*.ts (what is particular there), so no two pages read alike.
  */
 import type { FAQ, PageDef } from './page-types';
-import { STATES, feeText, lasts, renewWord, tempRenew, formRef, permSentence, lcFirst, type State } from './engine/placard';
+import { STATES, feeText, altText, lasts, renewWord, tempRenew, formRef, permSentence, lcFirst, type State } from './engine/placard';
 import { EX } from './tool-specs';
 import { NOTES_1 } from '../content/states/notes-1';
 import { NOTES_2 } from '../content/states/notes-2';
@@ -35,6 +35,8 @@ export function fit(cands: string[], min: number, max: number, what: string): st
 
 const short = (st: State) => (st.perm.kind === 'years' || st.perm.kind === 'birthday' ? `${st.perm.n} years` : st.perm.kind === 'ca' ? 'up to 2 years' : st.perm.kind === 'none' || st.perm.kind === 'life' ? 'no end date' : 'a set term');
 const feeWord = (x: number | null) => (x === null ? 'a fee' : x === 0 ? 'free' : feeText(x));
+/** "an $8", "an $11", "an $18", "an $80"…, else "a". */
+const an = (w: string) => (/^\$(8|11|18)(?!\d)|^\$8\d(?!\d)/.test(w) ? `an ${w}` : `a ${w}`);
 
 export function titleOf(st: State): string {
   const N = st.name, F = st.form.replace(/^(Form|State Form) /, '');
@@ -52,9 +54,9 @@ export function titleOf(st: State): string {
 
 export function descriptionOf(st: State): string {
   const N = st.name;
-  const perm = st.perm.fee === null ? `the permanent placard (${short(st)})` : `a ${feeWord(st.perm.fee)} permanent placard (${short(st)})`;
-  const temp = st.temp.fee === null ? 'the temporary one' : `a ${feeWord(st.temp.fee)} temporary one`;
-  const heads = [`${N} handicap placard in 2026: form ${st.form}`, `${N} handicap placard 2026: ${st.form}`, `${N} handicap placard 2026`];
+  const perm = st.perm.fee === null ? `the permanent placard (${short(st)})` : `${an(feeWord(st.perm.fee))} permanent placard (${short(st)})`;
+  const temp = st.temp.fee === null ? 'the temporary one' : `${an(feeWord(st.temp.fee))} temporary one`;
+  const heads = [`${N} handicap placard in 2026: ${/^(State )?Form\b/.test(st.form) ? st.form : `form ${st.form}`}`, `${N} handicap placard 2026: ${st.form}`, `${N} handicap placard 2026`];
   const tails = [', who can sign it and whether renewal needs a doctor.', ', who signs and whether renewal needs a doctor.', ', who signs it and the renewal rule.', ', who signs and the renewal rule.', ' and who signs.', '.'];
   const mids = [`, ${perm}, ${temp}`, `, ${perm}`, `: ${perm}, ${temp}`, `: ${perm}`, ''];
   const cands: string[] = [];
@@ -89,6 +91,7 @@ ${h.table(['', 'Permanent placard', 'Temporary placard'], [
   ['Cost', permFee, tempFee],
   ['Lasts', lasts(st, 'perm'), lasts(st, 'temp')],
   ['Renewal', renewWord(st), tempRenew(st)],
+  ...(altText(st) ? [['Also sold', altText(st)!, 'No other temporary placard']] : []),
 ], `${st.name}: permanent and temporary placards compared (${formRef(st)})`)}
 <h2>Renewing the ${kw}</h2>
 <p>${note.renew}</p>
@@ -96,7 +99,7 @@ ${h.table(['', 'Permanent placard', 'Temporary placard'], [
       tool: 'state', toolArg: { st: st.code },
       // A placard that never expires has nothing to renew (tester 1, 2026-11-14, second pass): the cost guide instead.
       related: [never ? 'handicap-placard-cost' : 'handicap-placard-renewal', 'who-can-sign-a-handicap-placard-form', 'handicap-placard-in-another-state', 'temporary-handicap-placard'],
-      sources: [`st_${st.code}`, ...(st.form_url && st.form_url !== st.page ? [`form_${st.code}`] : []), 'cfr_1235'],
+      sources: [`st_${st.code}`, ...(st.form_url && st.form_url !== st.page ? [`form_${st.code}`] : []), ...(st.law ? [`law_${st.code}`] : []), 'cfr_1235'],
     };
   });
 }

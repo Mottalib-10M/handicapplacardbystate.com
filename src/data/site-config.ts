@@ -10,7 +10,10 @@ export const CURRENCY = 'USD';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-11-13';
+// Date of the last real change, from git (scripts/date-maj.mjs, run by prebuild; MASTERFACTORY IV.8.2).
+export { date as LAST_UPDATED } from './date-maj.json';
+/** First publication of the pages (schema datePublished): fixed, unlike LAST_UPDATED. */
+export const DATE_PUBLISHED = '2026-11-13';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of state-by-state disability parking placard rules, read on the forms and pages of the 50 state motor vehicle agencies and the District of Columbia"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners reads the disability parking placard application of every state motor vehicle agency and of the District of Columbia: the form number, what a permanent and a temporary placard cost, how long each one lasts, which licensed professionals may sign the certification and whether a renewal needs a new one. Each figure links to the official page or PDF it was read on, with the date. We are not a government agency, a clinic or an online evaluation service, sell no certification and ask for no contact details."};

@@ -8,7 +8,7 @@ export function ResultCard({ label, value, sub, mention, children }: { label: st
     <div data-resultat aria-live="polite" className="rounded-lg border border-accent-200 bg-accent-50 p-4 sm:p-5">
       {mention}
       <p className="text-sm font-medium text-navy-700">{label}</p>
-      <p className="tabular-nums mt-1 font-serif text-[2.4rem] font-bold leading-tight text-navy-900">{value}</p>
+      <p className="tabular-nums mt-1 font-serif text-[2rem] sm:text-[2.4rem] font-bold leading-tight text-navy-900">{value}</p>
       {sub && <p className="mt-1 text-sm text-navy-700">{sub}</p>}
       {children}
     </div>

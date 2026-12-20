@@ -12,6 +12,7 @@ import SelectField from '../ui/SelectField';
 import { getTool } from '../../lib/tool-specs';
 import type { V } from '../../lib/tool-types';
 import MentionExemple from './MentionExemple';
+import { done } from './parts';
 
 interface Props { kind: string; href?: string; /** JSON: { t: title, p: [input ids shown], d: { default overrides } } */ arg?: string }
 
@@ -27,7 +28,7 @@ export default function MiniSim({ kind, href, arg }: Props) {
     for (const i of spec.inputs) if (i.kind === 'select' && i.dyn) { const opts = i.dyn(next); if (!opts.some((x) => x.value === String(next[i.id]))) next[i.id] = opts[0]?.value ?? ''; }
     return next;
   };
-  const set = (id: string) => (x: number | string) => { setV((o) => fit({ ...o, [id]: x })); setTouched((o) => (o[id] ? o : { ...o, [id]: true })); };
+  const set = (id: string) => (x: number | string) => { setV((o) => fit({ ...o, [id]: x })); setTouched((o) => (o[id] ? o : { ...o, [id]: true })); done(kind); };
   return (
     <div data-chrome data-mini={kind} className="not-prose rechner-mini my-8 rounded-xl border border-accent-200 bg-white p-4 shadow-sm sm:p-5">
       <p className="text-base font-semibold text-navy-900">{a.t ?? out.label}</p>

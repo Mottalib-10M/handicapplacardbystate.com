@@ -16,6 +16,9 @@ export interface ToolOut {
   exampleAide?: string;
   /** A way on, under the result (home page: the page of the state picked). */
   link?: { href: string; label: string };
+  /** Ways on under the result. `ext`: an official site, opened in a new tab. `carry`: fields handed to the next page
+   *  in sessionStorage (never in the address) so that it opens on the state just picked, not on the example. */
+  links?: Array<{ href: string; label: string; ext?: boolean; carry?: V }>;
 }
 /** A door by profile (brief of 2026-11-10, rule 2): a button above the fields that sets a few of them at once. */
 export interface Profile { label: string; set: V }

@@ -148,20 +148,45 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
   }),
 
   /** Driving to another state with your placard. */
-  travel: (arg = {}) => spec([STATE(EX.st, 'State that issued your placard'), { kind: 'select', id: 'to', label: 'State you are visiting', def: 'CA', options: STATE_OPTIONS }], arg, (v) => {
+  travel: (arg = {}) => spec([
+    STATE(EX.st, 'State that issued your placard'),
+    { kind: 'select', id: 'to', label: 'State you visit or move to', def: 'CA', options: STATE_OPTIONS },
+    // Tester 2026-12-20: a visit and a move are two questions; the visitor says which before any form is named.
+    { kind: 'choice', id: 'why', label: 'Trip or move', def: 'trip', options: [{ value: 'trip', label: 'Visiting' }, { value: 'move', label: 'Moving there' }], wide: true },
+  ], arg, (v) => {
     const from = byCode(s(v, 'st')), to = byCode(s(v, 'to'));
-    const same = from.code === to.code;
-    return {
-      label: same ? `${from.name} placard at home` : `${from.name} placard in ${to.name}`, value: same ? 'Valid' : 'Recognized',
-      sub: same ? 'Pick another state to see the rule for a trip' : 'A federal rule asks every state to recognize the placards of other states',
-      rows: [
-        ['Your placard lasts', lasts(from, 'perm')],
-        ['Recognized in other states', 'Yes, by the federal reciprocity rule'],
-        ['Rules that apply while parked', same ? `${from.name} rules` : `${to.name} rules (meters, time limits, local permits)`],
-        [`Moving to ${to.name}`, `Apply there with ${formRef(to)}`],
+    const a = (st: State) => `${/^[AEIO]/.test(st.name) ? 'an' : 'a'} ${st.name}`; // "an Alaska placard", "a Utah placard"
+    const both = (st: State) => `Permanent: ${lcDoc(lasts(st, 'perm'))}. Temporary: ${lcDoc(lasts(st, 'temp'))}.`;
+    const note = `Recognition in other states: 23 CFR 1235.8, read on ${longDate(READ)}. ${official(to)}`;
+    // Same state on both sides: no trip rule, no move to file; the useful next step is renewal.
+    if (from.code === to.code) return {
+      label: `${from.name} placard in ${from.name}`, value: 'Valid at home',
+      sub: 'Same state on both sides: nothing to check for a trip and no move to file. Pick another state to see the rule there.',
+      rows: [[`How long ${a(from)} placard is valid`, `${both(from)} The date printed on it wins.`], ['When it ends', renewWord(from)]],
+      links: [{ href: '/en/handicap-placard-renewal/', label: `Renewing ${a(from)} placard`, carry: { st: from.code } }],
+      note: official(from), example: `Example: ${a(from)} placard used in ${from.name}`,
+    };
+    if (s(v, 'why') === 'move') return {
+      label: `Moving to ${to.name} with ${a(from)} placard: form to file`, value: to.form,
+      sub: `A new resident applies in ${to.name}: ${to.form_title}. Until then, your ${from.name} placard is still recognized for parking.`,
+      rows: [['Where to apply', to.where], ['Who can sign the medical part', signers(to)], ['Cost of a permanent placard', permFeeText(to)], [`How long ${a(to)} placard lasts`, both(to)]],
+      links: [
+        { href: to.form_url ?? to.page, label: `${FormRef(to)} on the site of ${to.agency}`, ext: true },
+        { href: '/en/how-to-get-a-handicap-placard/', label: `Applying after a move? The four steps in ${to.name}`, carry: { st: to.code } },
       ],
-      note: `Recognition in other states: federal rule on disability parking, read on ${longDate(READ)}. ${official(to)}`,
-      example: `Example: a ${from.name} placard used in ${to.name}`,
+      note, example: `Example: moving from ${from.name} to ${to.name}`,
+    };
+    return {
+      label: `${from.name} placard on a visit to ${to.name}`, value: 'Recognized',
+      sub: 'For parking in spaces reserved for people with disabilities. The federal rule covers permanent placards, temporary placards and disability license plates. Nothing to file before a trip.',
+      rows: [
+        ['Rules while you are parked', `${to.name} and its cities decide: meters, time limits, local permits. A meter that is free at home is not free everywhere.`],
+        [`Validity of your ${from.name} placard`, `${both(from)} This is the life of the placard, not a limit on your visit.`],
+        ['Length of the visit', `The federal rule prints no limit. If you settle in ${to.name}, choose "Moving there".`],
+        [`Who to ask in ${to.name}`, to.agency],
+      ],
+      links: [{ href: to.page, label: `Official page of ${to.agency}`, ext: true }, { href: `/en/${to.slug}/`, label: `${to.name} placard rules on this site` }],
+      note, example: `Example: ${a(from)} placard used on a visit to ${to.name}`,
     };
   }),
 
@@ -193,6 +218,10 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
       ], align: ['l', 'l'] },
       note: official(st),
       example: `Example: a ${typeWord(t)} placard in ${st.name}`,
+      links: [
+        ...(st.form_url ? [{ href: st.form_url, label: `${FormRef(st)} on the site of ${st.agency}`, ext: true }] : []),
+        { href: '/en/handicap-placard-in-another-state/', label: 'Traveling with a placard you already have? The rule in another state', carry: { st: st.code } },
+      ],
     };
   }),
 };

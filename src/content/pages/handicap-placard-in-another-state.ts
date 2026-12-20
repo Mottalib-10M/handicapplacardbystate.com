@@ -19,8 +19,8 @@ export default definePage({
   ],
   body: (h) => `
 <h2>Using your handicap placard in another state on a trip</h2>
-<p>The reciprocity rule is short: states recognize each other’s placards and plates for people with disabilities. You do not apply for anything before a trip. Hang your placard as at home and park in the reserved spaces. The calculator shows, for two states, how long your placard lasts at home and what you would file if you moved.</p>
-${h.mini('travel', { t: 'Your placard in another state', p: ['st', 'to'] })}
+<p>The reciprocity rule is short: states recognize each other’s placards and plates for people with disabilities. You do not apply for anything before a trip. Hang your placard as at home and park in the reserved spaces. The calculator at the top of this page asks first whether you are visiting or moving: a visit shows the local rules and the authority to ask, a move shows the form of the new state.</p>
+${h.mini('travel', { t: 'Your placard in another state', p: ['st', 'to', 'why'] })}
 <h2>What the host state still decides</h2>
 <p>Recognition does not export the rules of your state. Free parking at meters, time limits in reserved spaces, or city permits are set where you park. Read the signs and the city rules, especially in large cities.</p>
 <h2>Moving to a new state</h2>

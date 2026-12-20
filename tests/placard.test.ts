@@ -156,3 +156,53 @@ describe('audit of 2026-12-10', () => {
     for (const p of statePages()) expect(p.description, p.slug).not.toMatch(/form Form/);
   });
 });
+
+/* Tester cases of 2026-12-20: a visit is not a move, and the same state on both sides is neither. */
+describe('placard in another state: visit, move, same state', () => {
+  const run = (st: string, to: string, why = 'trip') => getTool('travel').run({ st, to, why });
+  const all = (o: ReturnType<typeof run>) => JSON.stringify(o);
+  it('Texas to Texas: valid at home, no "Moving to Texas", no VTR-214, renewal offered', () => {
+    for (const why of ['trip', 'move']) {
+      const o = run('TX', 'TX', why);
+      expect(o.value).toBe('Valid at home');
+      expect(all(o)).not.toMatch(/Moving to|VTR-214|Apply there/);
+      expect(o.links?.[0]).toEqual({ href: '/en/handicap-placard-renewal/', label: 'Renewing a Texas placard', carry: { st: 'TX' } });
+    }
+  });
+  it('Texas to California on a visit: recognized, local rules first, the 4 years are the life of the placard, no form to file', () => {
+    const o = run('TX', 'CA');
+    expect(o.value).toBe('Recognized');
+    expect(o.rows[0][0]).toBe('Rules while you are parked');
+    expect(o.rows.find((r) => r[0] === 'Validity of your Texas placard')![1]).toMatch(/^Permanent: 4 years\. Temporary: up to 6 months\. This is the life of the placard, not a limit on your visit\.$/);
+    expect(all(o)).not.toMatch(/REG 195|Apply there|Free\b/);
+    expect(o.links?.[0]).toMatchObject({ href: byCode('CA').page, ext: true });
+  });
+  it('Texas to Alaska as a move: Alaska form 861 with its official address, and the application guide opens on Alaska, not on the Texas example', () => {
+    const o = run('TX', 'AK', 'move');
+    expect(o.value).toBe('Form 861');
+    expect(o.links?.[0]).toMatchObject({ href: byCode('AK').form_url, ext: true });
+    expect(o.links?.[1]).toMatchObject({ href: '/en/how-to-get-a-handicap-placard/', carry: { st: 'AK' } });
+    expect(all(run('TX', 'AK'))).not.toMatch(/Form 861/);
+  });
+  it('the way back, Alaska to Texas, and every pair of states gives a result with an https official link', () => {
+    expect(run('AK', 'TX', 'move').value).toBe('VTR-214');
+    for (const a of STATES) for (const why of ['trip', 'move']) {
+      const o = run('TX', a.code, why), back = run(a.code, 'TX', why);
+      for (const x of [o, back]) { expect(x.value.length).toBeGreaterThan(2); for (const l of x.links ?? []) if (l.ext) expect(l.href).toMatch(/^https:\/\//); }
+    }
+  });
+  it('the application guide links to its official form and back to the travel page, keeping the state', () => {
+    const o = getTool('steps').run({ st: 'AK', type: 'perm' });
+    expect(o.links?.map((l) => l.href)).toEqual([byCode('AK').form_url, '/en/handicap-placard-in-another-state/']);
+    expect(o.links?.[1].carry).toEqual({ st: 'AK' });
+  });
+});
+
+describe('article before a state name', () => {
+  it('writes "an Alaska placard" and "a Utah placard"', () => {
+    const t = getTool('travel'); const d = Object.fromEntries(t.inputs.map((i) => [i.id, i.def]));
+    expect(t.run({ ...d, st: 'AK', to: 'TX', why: 'move' }).label).toBe('Moving to Texas with an Alaska placard: form to file');
+    expect(t.run({ ...d, st: 'TX', to: 'OH', why: 'move' }).rows[3][0]).toBe('How long an Ohio placard lasts');
+    expect(t.run({ ...d, st: 'UT', to: 'TX' }).example).toBe('Example: a Utah placard used on a visit to Texas');
+  });
+});

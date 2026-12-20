@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
-import { Choice, ResultCard, Rows, ShareRow } from './parts';
+import { Choice, ResultCard, Rows, ShareRow, done, carry, carried } from './parts';
 import { readParams, updateURL } from '../../lib/url-state';
 import { getTool } from '../../lib/tool-specs';
 import type { Input, V } from '../../lib/tool-types';
@@ -41,6 +41,9 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   useEffect(() => {
     const u = readParams(window.location.search);
+    // A state picked on the page the visitor came from (link of its result): the visitor's own choice, like a shared link.
+    const c = carried();
+    for (const [k, x] of Object.entries(c)) if (!u.has(k)) u.set(k, String(x));
     if (![...u.keys()].length) return;
     // A door by profile (?age=61 from the home page) is still the example case: the mention stays, the result says so.
     const profil = spec.profiles?.some((p) => [...u.keys()].every((k) => k in p.set && String(p.set[k]) === u.get(k)));
@@ -62,7 +65,7 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
     for (const i of spec.inputs) if (i.kind === 'select' && i.dyn) { const opts = i.dyn(next); if (!opts.some((x) => x.value === String(next[i.id]))) next[i.id] = opts[0]?.value ?? ''; }
     return next;
   };
-  const set = (id: string) => (x: number | string) => { setV((o) => fit({ ...o, [id]: x })); setTouched((o) => (o[id] ? o : { ...o, [id]: true })); };
+  const set = (id: string) => (x: number | string) => { setV((o) => fit({ ...o, [id]: x })); setTouched((o) => (o[id] ? o : { ...o, [id]: true })); done(kind); };
   const field = (i: Input) => {
     const id = `${idPrefix}-${i.id}`;
     const cls = i.wide ? 'sm:col-span-2' : '';
@@ -101,6 +104,7 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
         <ResultCard label={out.label} value={out.value} sub={out.sub} mention={<MentionExemple lang="en" touched={touched} texte={out.example} aide={out.exampleAide} />}>
           <Rows rows={out.rows} />
           {out.link && <p className="mt-3"><a href={out.link.href} className="text-base font-semibold text-accent-700 underline underline-offset-2">{out.link.label} →</a></p>}
+          {out.links && <ul className="mt-3 space-y-1">{out.links.map((l) => <li key={l.href}><a href={l.href} onClick={() => carry(l.carry)} {...(l.ext ? { target: '_blank', rel: 'nofollow noopener noreferrer' } : {})} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-700 underline underline-offset-2">{l.label}{l.ext ? ' (official site, new tab)' : ''}</a></li>)}</ul>}
           {out.note && <p className="mt-2 text-xs text-navy-600">{out.note}</p>}
           <ShareRow methodHref={methodHref} />
         </ResultCard>

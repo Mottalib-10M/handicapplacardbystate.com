@@ -43,9 +43,9 @@ export const NOTES_4: Record<string, StateNote> = {
     renew: `Automatic: the new placard arrives about 60 days before expiration.`,
   },
   WA: {
-    resume: `Washington’s Department of Licensing takes Form 420-073 at a licensing office, by mail, or online for temporary placards only. A doctor or physician or a licensed registered nurse practitioner signs. The permanent placard is free and lasts five years; DOL sends a renewal notice before it expires. A temporary placard lasts up to 12 months and needs a new application to renew.`,
+    resume: `Washington’s Department of Licensing takes Form 420-073 at a licensing office, by mail, or online for temporary placards only. A physician, osteopath, chiropractor, podiatrist, naturopath, nurse practitioner or physician assistant signs. The permanent placard is free and lasts five years; DOL sends a renewal notice 45 days before it expires, and your provider must complete part of it. A temporary placard lasts up to 12 months and needs a new application to renew.`,
     how: `Complete Form 420-073, have it certified, and submit it at a licensing office or by mail; temporary placards can also go online.`,
-    renew: `DOL sends a renewal notice before expiration. A temporary placard needs a new application.`,
+    renew: `DOL sends a renewal notice 45 days before expiration. Your healthcare provider completes its section and gives you a new original signed prescription. A temporary placard needs a new application.`,
   },
   WV: {
     resume: `West Virginia renews placards every five years, on form DMV-41-TR, at a DMV regional office or by mail. The form calls the signer a licensed physician and counts in it doctors of medicine and osteopathy, chiropractors, advanced nurse practitioners and physician’s assistants. A temporary placard lasts up to six months. A replacement costs $5 and needs no new doctor’s certification. Other fees were not printed in what we read. The form was read directly; the five-year length comes from search excerpts of the DMV pages.`,

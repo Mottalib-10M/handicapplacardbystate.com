@@ -725,7 +725,7 @@
    "form": "BFS-108",
    "form_title": "Disability Parking Placard Application",
    "form_url": null,
-   "via": "index",
+   "via": "direct",
    "perm": {
     "kind": "birthday",
     "n": 4,
@@ -741,10 +741,10 @@
     "health professional"
    ],
    "cert_full": false,
-   "renew_doctor": null,
-   "renew_text": "Renewal is free and may be done up to 45 days before the expiration date.",
+   "renew_doctor": "no",
+   "renew_text": "Free, online with the placard number, by mail or at an office, up to 45 days before it expires. The steps listed by the state do not ask for a new medical form for a permanent placard.",
    "slug": "michigan-handicap-placard",
-   "read": "2026-11-13"
+   "read": "2026-12-24"
   },
   {
    "code": "MN",
@@ -1530,14 +1530,19 @@
     "renew": "Up to 12 months; a new application to renew"
    },
    "cert": [
-    "doctor or physician",
-    "licensed registered nurse practitioner"
+    "physician",
+    "osteopathic physician",
+    "chiropractor",
+    "podiatrist",
+    "naturopathic physician",
+    "advanced registered nurse practitioner",
+    "physician assistant"
    ],
-   "cert_full": false,
-   "renew_doctor": null,
-   "renew_text": "DOL sends a renewal notice before the permanent privilege expires.",
+   "cert_full": true,
+   "renew_doctor": "yes",
+   "renew_text": "DOL mails a renewal notice 45 days before the five-year term ends. Your healthcare provider completes its section and gives you a new original signed prescription; photocopies are refused.",
    "slug": "washington-handicap-placard",
-   "read": "2026-11-13"
+   "read": "2026-12-24"
   },
   {
    "code": "WV",
@@ -1606,7 +1611,7 @@
    "renew_doctor": "yes",
    "renew_text": "Holders renew and recertify every four years.",
    "slug": "wisconsin-handicap-placard",
-   "read": "2026-11-13"
+   "read": "2026-12-24"
   },
   {
    "code": "WY",

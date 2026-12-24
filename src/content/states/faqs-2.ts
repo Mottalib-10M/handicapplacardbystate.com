@@ -48,9 +48,9 @@ export const FAQS_2: Record<string, FAQ[]> = {
     { q: `Can an optometrist sign a Massachusetts placard form?`, a: `Only for legal blindness. Form MAB100 also names physicians, chiropractors, registered nurses, physician assistants, osteopaths and podiatrists. Massachusetts is one of the few states to accept registered nurses. The Medical Affairs Branch of the RMV reviews every application, whoever signs it.` },
   ],
   MI: [
-    { q: `How early can I renew a Michigan placard?`, a: `Up to 45 days before its expiration date, which is your birthday. Renewal is free. Renewing early avoids a gap if the mail is slow. Apply at a Secretary of State office or by mail, as for the first application on BFS-108.` },
+    { q: `How early can I renew a Michigan placard?`, a: `Up to 45 days before its expiration date, which is your birthday. Renewal is free. Renewing early avoids a gap if the mail is slow. For a permanent placard, enter the placard number online, send a written request by mail, or bring the placard to a Secretary of State office.` },
     { q: `Can a Michigan temporary placard be renewed?`, a: `No. It lasts one to six months, and when it ends you file a new BFS-108 with a new health professional’s certification. If the condition turns out to be lasting, the health professional can certify a permanent placard instead, which runs four years.` },
-    { q: `Who signs Michigan form BFS-108?`, a: `A health professional, without a list of professions in what we read. The Michigan Department of State decides whether a given professional qualifies. Its site refuses automated readers, so these facts come from search excerpts of its official pages, read on November 13, 2026.` },
+    { q: `Who signs Michigan form BFS-108?`, a: `A health professional, without a list of professions in what we read. The Michigan Department of State decides whether a given professional qualifies. The law quoted on its page names a physician, a physician assistant or an optometrist. Read on December 24, 2026.` },
   ],
   MN: [
     { q: `What is a long-term placard in Minnesota?`, a: `A disability parking certificate for 13 to 71 months, free, between the temporary and the permanent ones. It fits a condition expected to last more than a year without being permanent. The permanent placard lasts six years and is also free.` },

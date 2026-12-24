@@ -48,9 +48,9 @@ export const NOTES_2: Record<string, StateNote> = {
     renew: `The permanent placard is renewed and mailed automatically. For a temporary one, file a new application four to six weeks before it expires.`,
   },
   MI: {
-    resume: `Michigan’s permanent placard expires on your birthday every four years and renews free, up to 45 days ahead. The Department of State takes BFS-108 at a Secretary of State office or by mail, certified by a health professional. Temporary placards last one to six months and are not renewed; a new application is needed. The Department of State site refuses automated readers, so these facts come from search excerpts.`,
+    resume: `Michigan’s permanent placard expires on your birthday every four years and renews free, up to 45 days ahead. The Department of State takes BFS-108 at a Secretary of State office or by mail, certified by a health professional. Temporary placards last one to six months and are not renewed; a new application is needed. You renew online with the placard number, by mail or at an office; replacing a lost or stolen placard costs $10.`,
     how: `Complete BFS-108, have a health professional certify it, and submit it at a Secretary of State office or by mail.`,
-    renew: `Renew free up to 45 days before your birthday expiration. A temporary placard ends; then apply again.`,
+    renew: `Renew free up to 45 days before your birthday expiration, online, by mail or at an office. A temporary placard ends; then apply again.`,
   },
   MN: {
     resume: `Minnesota calls it a disability parking certificate. Driver and Vehicle Services takes form PS2005, from October 2026, at a deputy registrar office or by mail, certified by a licensed health professional. The permanent placard lasts six years and long-term ones 13 to 71 months, all free. Temporary placards last one to six months, $5 each. When a professional extends the disability, a new medical statement is required. The DVS site refuses automated readers; these facts come from search excerpts.`,
